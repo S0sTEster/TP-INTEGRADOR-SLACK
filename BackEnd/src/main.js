@@ -5,10 +5,11 @@ import auth_router from "./routes/auth.router.js";
 import user_router from "./routes/user.router.js";
 import workspace_router from "./routes/workspace.router.js";
 import cors from "cors"
+import ENVIRONMENT from "./config/environment.config.js";
 
 connectMongoDB()
 
-const PORT = 8080
+const PORT = ENVIRONMENT.PORT 
 
 const app = express()
 
