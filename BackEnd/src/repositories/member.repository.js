@@ -22,7 +22,7 @@ class MemberRepository {
     async getAllWorkspaceByUserId (user_id){
         const result = await Member
         .find({fk_id_usuario: user_id})
-        .select('role fecha_creacion fk_id_espacio_trabajo')
+        .select('rol fecha_creacion fk_id_espacio_trabajo')
         .populate(
             'fk_id_espacio_trabajo',
             'name description fecha_creacion'
