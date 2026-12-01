@@ -26,17 +26,26 @@ app.use(async (req, res, next) => {
 });
 
 
-
-
 app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
 app.use('/api/workspace', workspace_router)
+app.use('/api/workspaces', workspace_router)
+
+app.use((request, response) => {
+    return response.status(404).send(
+        {
+            ok: false,
+            status: 404,
+            message: `Ruta no encontrada: ${request.method} ${request.originalUrl}`
+        }
+    )
+})
 
 app.use(
     errorHandlerMiddleware
 )
 
-const PORT = ENVIRONMENT.PORT || 8080
+const PORT = ENVIRONMENT.PORT
 
 if (!process.env.VERCEL) {
     app.listen(
