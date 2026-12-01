@@ -7,16 +7,15 @@ import workspace_router from "./routes/workspace.router.js";
 import cors from "cors"
 import ENVIRONMENT from "./config/environment.config.js";
 
-connectMongoDB()
-
-connectMongoDB()
-
-const PORT = ENVIRONMENT.PORT 
-
 const app = express()
 
 app.use(cors())
 app.use(express.json())
+
+app.use(async (request, response, next) => {
+    await connectMongoDB()
+    next()
+})
 
 app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
@@ -26,11 +25,17 @@ app.use(
     errorHandlerMiddleware
 )
 
-app.listen(
-    PORT,
-    () => {
-        console.log(
-            `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
-        )
-    }
-)
+const PORT = ENVIRONMENT.PORT || 8080
+
+if (!process.env.VERCEL) {
+    app.listen(
+        PORT,
+        () => {
+            console.log(
+                `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
+            )
+        }
+    )
+}
+
+export default app

@@ -1,18 +1,20 @@
 import mongoose from "mongoose";
 import ENVIRONMENT from "./environment.config.js";
 
-async function connectMongoDB () {
-    try{
-        await mongoose.connect(
-            `${ENVIRONMENT.MONGO_DB_URI}/${ENVIRONMENT.MONGO_DB_NAME}`
-        )
-        console.log('Conexion a MongoDB exitosa!')
-    }
-    catch(error){
-        console.error('Error critico al conectar al MongoDB', error.message)
+let connection = null
 
-        process.exit(1) 
+export default function connectMongoDB () {
+    if (!connection) {
+        connection = mongoose
+            .connect(`${ENVIRONMENT.MONGO_DB_URI}/${ENVIRONMENT.MONGO_DB_NAME}`)
+            .then(() => {
+                console.log('Conexion a MongoDB exitosa!')
+            })
+            .catch((error) => {
+                connection = null
+                throw error
+            })
     }
+
+    return connection
 }
-
-export default connectMongoDB
