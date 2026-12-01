@@ -9,26 +9,26 @@ import ENVIRONMENT from "./config/environment.config.js";
 
 connectMongoDB()
 
-const PORT = ENVIRONMENT.PORT 
+const app = express();
 
-const app = express()
+await connectMongoDB();
 
-app.use(cors())
-app.use(express.json())
+app.use(cors());
+app.use(express.json());
 
-app.use('/api/auth', auth_router)
-app.use('/api/users', user_router)
-app.use('/api/workspace', workspace_router)
+// Ruta de prueba
+app.get("/", (request, response) => {
+    response.status(200).json({
+        message: "API funcionando correctamente"
+    });
+});
 
-app.use(
-    errorHandlerMiddleware
-)
+// Rutas
+app.use("/api/auth", auth_router);
+app.use("/api/users", user_router);
+app.use("/api/workspace", workspace_router);
 
-app.listen(
-    PORT,
-    () => {
-        console.log(
-            `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
-        )
-    }
-)
+// Middleware de errores
+app.use(errorHandlerMiddleware);
+
+export default app;
