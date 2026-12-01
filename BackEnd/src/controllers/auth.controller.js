@@ -34,7 +34,7 @@ export async function register(request, response) {
 
     const password_hash = await generateHash(password)
 
-    await user_repository.create(username, email, password_hash)
+    const created_user = await user_repository.create(username, email, password_hash)
 
 
     const verify_email_token = jwt.sign(
@@ -47,22 +47,33 @@ export async function register(request, response) {
         }
     )
 
-    await mailer_transporter.sendMail(
-        {
-            to: email,
-            from: ENVIRONMENT.GMAIL_USER,
-            subject: "Verifica tu cuenta",
-            html: `
-                <body>
-                    <h1>Bienvenido a nuestra plataforma</h1>
-                    <p>Necesitamos verificar este correo electronico</p>
-                    <a href='${ENVIRONMENT.URL_BACKEND}/api/auth/verify-email/${verify_email_token}'>
-                    Click aqui para verifcar tu cuenta
-                    </a>
-                </body>
-            `
-        }
-    )
+    try {
+        await mailer_transporter.sendMail(
+            {
+                to: email,
+                from: ENVIRONMENT.GMAIL_USER,
+                subject: "Verifica tu cuenta",
+                html: `
+                    <body>
+                        <h1>Bienvenido a nuestra plataforma</h1>
+                        <p>Necesitamos verificar este correo electronico</p>
+                        <a href='${ENVIRONMENT.URL_BACKEND}/api/auth/verify-email/${verify_email_token}'>
+                        Click aqui para verifcar tu cuenta
+                        </a>
+                    </body>
+                `
+            }
+        )
+    } catch (email_error) {
+        console.log('[REGISTER][EMAIL ERROR]', email_error)
+        // Si el correo no se pudo enviar, borramos el usuario recien creado
+        // para que el email no quede bloqueado como "ya usado" en un reintento.
+        await user_repository.deleteById(created_user._id)
+        throw new ServerError(
+            'No se pudo enviar el correo de verificacion. Por favor intenta registrarte nuevamente.',
+            503
+        )
+    }
 
     return response.status(201).send({
         ok: true,

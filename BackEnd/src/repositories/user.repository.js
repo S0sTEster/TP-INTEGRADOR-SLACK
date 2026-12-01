@@ -3,7 +3,7 @@ import User from "../models/user.model.js"
 class UserRepository {
 
     async create(nombre, email, password) {
-        await User.create({ nombre: nombre, email: email, password: password })
+        return await User.create({ nombre: nombre, email: email, password: password })
     }
 
     async get() {
