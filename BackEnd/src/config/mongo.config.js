@@ -1,20 +1,29 @@
 import mongoose from "mongoose";
 import ENVIRONMENT from "./environment.config.js";
 
-let connection = null
+let connectionPromise = null;
 
-export default function connectMongoDB () {
-    if (!connection) {
-        connection = mongoose
-            .connect(`${ENVIRONMENT.MONGO_DB_URI}/${ENVIRONMENT.MONGO_DB_NAME}`)
-            .then(() => {
-                console.log('Conexion a MongoDB exitosa!')
-            })
-            .catch((error) => {
-                connection = null
-                throw error
-            })
+async function connectMongoDB() {
+    if (mongoose.connection.readyState === 1) {
+        
+        return mongoose.connection;
     }
 
-    return connection
+    if (!connectionPromise) {
+        connectionPromise = mongoose.connect(
+            `${ENVIRONMENT.MONGO_DB_URI}/${ENVIRONMENT.MONGO_DB_NAME}`,
+            {
+                serverSelectionTimeoutMS: 10000
+            }
+        ).catch(error => {
+            connectionPromise = null;
+            throw error;
+        });
+    }
+
+    await connectionPromise;
+
+    return mongoose.connection;
 }
+
+export default connectMongoDB;

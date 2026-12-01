@@ -12,10 +12,21 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-app.use(async (request, response, next) => {
-    await connectMongoDB()
-    next()
-})
+app.use(async (req, res, next) => {
+    try {
+        await connectMongoDB();
+        next();
+    } catch (error) {
+        console.error("Error conectando MongoDB:", error);
+
+        res.status(503).json({
+            message: "No se pudo conectar a la base de datos"
+        });
+    }
+});
+
+
+
 
 app.use('/api/auth', auth_router)
 app.use('/api/users', user_router)
