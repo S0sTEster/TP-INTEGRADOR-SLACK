@@ -1,27 +1,35 @@
 import React, { useState } from 'react'
 import useForm from '../../hooks/useForm'
 import { login } from '../../services/authService'
+import useRequest from '../../hooks/useRequest'
+import { useNavigate } from 'react-router'
+import { useEffect } from 'react'
 
 function LoginScreen() {
 
-    const initial_state = {email: '', password: ''}
-    const {formState, handleChangeInput} = useForm(initial_state)
-        const [apiResponse,setApiResponse] = useState({response:null, error:null, loading:false})
+    const initial_state = { email: '', password: '' }
+    const { formState, handleChangeInput } = useForm(initial_state)
+    const { loading, response, error, sendRequest } = useRequest()
+    const navigate = useNavigate()
 
-    async function handleSubmit (event){
+    async function handleSubmit(event) {
         event.preventDefault()
+        sendRequest(
+            () => login(formState.email, formState.password)
+        )
         console.log('Usuario intenta iniciar sesion', formState)
-        try{
-            const response = await login (formState.email,formState.password)
-
-        }
-        catch(error){
-            setApiResponse({loading:false,error:error.message, response:null })
-
-        }
     }
-    
-    console.log("[ESTADO CONSULTA LOGIN]:",apiResponse)
+
+
+    useEffect(
+        () => {
+            if (response && response.data) {
+                localStorage.setItem('auth_token', response.data.auth_token)
+                navigate('/')
+            }
+        },
+        [response]
+    )
 
     return (
         <div>
@@ -29,36 +37,45 @@ function LoginScreen() {
             <form onSubmit={handleSubmit}>
                 <div>
                     <label htmlFor="email">Email:</label>
-                    <input 
-                        name='email' 
-                        id='email' 
-                        type='email' 
-                        value={formState.email} 
-                        onChange={handleChangeInput} 
+                    <input
+                        name='email'
+                        id='email'
+                        type='email'
+                        value={formState.email}
+                        onChange={handleChangeInput}
                     />
                 </div>
                 <div>
                     <label htmlFor="password">Password:</label>
-                    <input 
-                        name='password' 
-                        id='password' 
-                        type='password' 
-                        value={formState.password} 
-                        onChange={handleChangeInput} 
+                    <input
+                        name='password'
+                        id='password'
+                        type='password'
+                        value={formState.password}
+                        onChange={handleChangeInput}
                     />
                 </div>
                 {
-                apiResponse.error && !apiResponse.loading && <span style={{color:'red'}}>ERROR:{apiResponse.error }</span>
+                    error
+                    &&
+                    !loading
+                    &&
+                    <span style={{ color: 'red' }}>{error}</span>
                 }
+
                 {
-                apiResponse.loading
-                ?<button type='submit' disabled={true }></button>
-                :<button type='submit'>Iniciar sesion</button>
+                    loading
+                        ? <button type='submit' disabled={true} >Cargando...</button>
+                        : <button type='submit'>Iniciar sesion</button>
+                }
+
+
+                {
+                    response && !loading && <span style={{ color: 'greenyellow' }}>Inicio de sesion exitoso</span>
                 }
             </form>
         </div>
     )
-
-} 
+}
 
 export default LoginScreen

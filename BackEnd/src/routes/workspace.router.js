@@ -70,14 +70,24 @@ workspace_router.get(
     '/',
     authMiddleware,
     async (request, response) => {
-        const workspaces_obtenidos = await member_repository.getAllWorkspaceByUserId
+        const memberships = await member_repository.getAllWorkspaceByUserId
             (request.user.id)
+
+        // El repositorio devuelve membresias con el workspace populado.
+        // Aplanamos para que el frontend reciba workspaces + el rol del usuario.
+        const workspaces = memberships
+            .filter((membership) => membership.fk_id_espacio_trabajo)
+            .map((membership) => ({
+                ...membership.fk_id_espacio_trabajo.toObject(),
+                rol: membership.rol
+            }))
+
         return response.status(200).send({
             ok: true,
             message: 'Workspaces obtenidos correctamente',
             status: 200,
             data: {
-                workspaces: workspaces_obtenidos
+                workspaces
             }
         })
     }
