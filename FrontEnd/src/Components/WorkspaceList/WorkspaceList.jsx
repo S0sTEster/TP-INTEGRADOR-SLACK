@@ -1,24 +1,7 @@
 import { Link } from 'react-router'
 import useWorkspaceList from '../../hooks/useWorkspaceList'
+import { get_member_color } from '../../utils/memberColor.util'
 import './WorkspaceList.css'
-
-const MEMBER_COLORS = [
-    '#36c5f0',
-    '#2eb67d',
-    '#ecb22e',
-    '#e01e5a',
-    '#611f69',
-    '#1264a3'
-]
-
-
-function get_member_color(member_name) {
-    let hash = 0
-    for (const char of member_name) {
-        hash = (hash * 31 + char.charCodeAt(0)) % MEMBER_COLORS.length
-    }
-    return MEMBER_COLORS[hash]
-}
 
 
 function MemberInitial({ member_name }) {
