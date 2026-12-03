@@ -1,44 +1,17 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
-import useForm from '../../hooks/useForm'
-import useRequest from '../../hooks/useRequest'
-import { register } from '../../services/authService'
+import useRegister from '../../hooks/useRegister'
 import './RegisterScreen.css'
 
 function RegisterScreen() {
-  const initial_state = { name: '', email: '', password: '' }
-  const { formState, handleChangeInput } = useForm(initial_state)
-  const { loading, response, error, sendRequest } = useRequest()
-  const [validationError, setValidationError] = useState('')
-
-  function handleInputChange(event) {
-    handleChangeInput(event)
-    if (validationError) setValidationError('')
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (
-      !formState.name.trim()
-      || !formState.email.trim()
-      || !formState.password.trim()
-    ) {
-      setValidationError('Completá todos los campos para poder registrarte.')
-      return
-    }
-    setValidationError('')
-
-    if (formState.password.length < 8) {
-      setValidationError('La contraseña debe tener al menos 8 caracteres.')
-      return
-    }
-
-    setValidationError('')
-    sendRequest(
-      () => register(formState.name, formState.email, formState.password)
-    )
-    console.log('Usuario intenta registrarse', formState)
-  }
+  const {
+    formState,
+    handleInputChange,
+    handleSubmit,
+    loading,
+    response,
+    error,
+    validationError
+  } = useRegister()
 
   return (
     <main className='register-screen'>

@@ -1,53 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import useForm from '../../hooks/useForm'
-import useRequest from '../../hooks/useRequest'
-import { login } from '../../services/authService'
+import { Link } from 'react-router'
+import useLogin from '../../hooks/useLogin'
 import './LoginScreen.css'
 
 function LoginScreen() {
-  const initial_state = { email: '', password: '' }
-  const { formState, handleChangeInput } = useForm(initial_state)
-  const { loading, response, error, sendRequest } = useRequest()
-  const navigate = useNavigate()
-  const [validationError, setValidationError] = useState('')
-
-  function handleInputChange(event) {
-    handleChangeInput(event)
-    if (validationError) setValidationError('')
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (!formState.email.trim() || !formState.password.trim()) {
-      setValidationError('Completá todos los campos para poder iniciar sesión.')
-      return
-    }
-    setValidationError('')
-    sendRequest(
-      () => login(formState.email, formState.password)
-    )
-    console.log('Usuario intenta iniciar sesion', formState)
-  }
-
-  useEffect(
-    () => {
-      if (response && response.data) {
-        localStorage.setItem('auth_token', response.data.auth_token)
-
-        const redirect_after_login = sessionStorage.getItem('redirect_after_login')
-
-        if (redirect_after_login) {
-          sessionStorage.removeItem('redirect_after_login')
-          navigate(redirect_after_login)
-        }
-        else {
-          navigate('/')
-        }
-      }
-    },
-    [response, navigate]
-  )
+  const {
+    formState,
+    handleInputChange,
+    handleSubmit,
+    loading,
+    response,
+    error,
+    validationError
+  } = useLogin()
 
   return (
     <main className='login-screen'>
