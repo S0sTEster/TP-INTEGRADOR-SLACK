@@ -2,6 +2,7 @@ import channel_repository from "../repositories/channel.repository.js"
 import channel_message_repository from "../repositories/channelMessage.repository.js"
 import { emitMessageCreated } from "../events/messageEvents.js"
 import ServerError from "../utils/error.util.js"
+import { map_message_dto } from "../dto/message.dto.js"
 
 function validate_channel_data(name, description) {
     if (typeof name !== 'string' || !name.trim()) {
@@ -74,13 +75,7 @@ export async function get_channel_messages({ workspace_id, channel_id, requester
 
     const messages = await channel_message_repository.getMessagesByChannelId(channel_id)
 
-    return messages.map((message) => ({
-        message_id: message._id,
-        contenido: message.contenido,
-        nombre_autor: message.nombre_autor,
-        fecha_creacion: message.fecha_creacion,
-        es_propio: String(message.fk_id_usuario) === String(requester_id)
-    }))
+    return messages.map((message) => map_message_dto(message, requester_id))
 }
 
 export async function create_channel_message({ workspace_id, channel_id, contenido, author_id, author_name }) {
@@ -96,11 +91,5 @@ export async function create_channel_message({ workspace_id, channel_id, conteni
 
     emitMessageCreated({ workspace_id, channel_id, message: message_created })
 
-    return {
-        message_id: message_created._id,
-        contenido: message_created.contenido,
-        nombre_autor: message_created.nombre_autor,
-        fecha_creacion: message_created.fecha_creacion,
-        es_propio: true
-    }
+    return map_message_dto(message_created, author_id)
 }
