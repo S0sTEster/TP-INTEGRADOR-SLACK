@@ -17,7 +17,7 @@ function useForm (initial_state ){
     }
 
     return {
-        formState, 
+        formState,
         handleChangeInput
     }
 }

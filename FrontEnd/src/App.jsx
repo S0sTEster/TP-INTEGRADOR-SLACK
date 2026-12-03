@@ -18,13 +18,13 @@ const App = () => {
   return (
     <Routes>
       <Route element={<AuthMiddleware/>}>
-      
+
       <Route path='/' element={<HomeScreen/>}/>
       <Route path='/home' element={<HomeScreen/>}/>
       <Route path='/workspaces/new' element={<CreateWorkspaceScreen/>}/>
       <Route path='/workspace/:workspace_id' element={<WorkspaceScreen/>}/>
       </Route>
-        
+
       <Route path='/welcome' element={<WelcomeScreen/>} />
       <Route path='/login' element={<LoginScreen/>}/>
       <Route path='/register' element={<RegisterScreen/>} />

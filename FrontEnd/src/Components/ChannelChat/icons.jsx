@@ -1,5 +1,3 @@
-// Iconos SVG en linea (estilo feather) usados por el chat de canales.
-// Todos heredan el color de texto actual via currentColor.
 
 const base_props = {
     viewBox: '0 0 24 24',

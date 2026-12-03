@@ -23,7 +23,7 @@ class UserRepository {
 
     async getByName(name){
         const result = await User.find({
-            nombre: name, 
+            nombre: name,
             activo: true
         })
 
@@ -35,7 +35,7 @@ class UserRepository {
             nombre: {
                 $regex: term,
                 $options: 'i'
-            }, 
+            },
             activo: true
         })
         .limit(5)
@@ -43,10 +43,10 @@ class UserRepository {
         return user
     }
 
-    
+
    async getById (user_id){
         const result = await User.findById(user_id)
-    
+
         return result
     }
 
@@ -61,12 +61,12 @@ class UserRepository {
         const result = await User.findByIdAndDelete(user_id)
         console.log(result)
     }
-    
+
     async  getByEmail (email){
-    
+
         const result = await User.findOne({email: email})
         return result
-    } 
+    }
 
     async updateById (user_id, update_data) {
         return await User.findByIdAndUpdate(
@@ -74,7 +74,7 @@ class UserRepository {
             update_data
         )
     }
-    
+
 }
 
 const user_repository = new UserRepository()

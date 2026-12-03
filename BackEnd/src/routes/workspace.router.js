@@ -14,11 +14,6 @@ import {
 
 const workspace_router = express.Router()
 
-// Acepta una invitacion recibida por mail. NO usa workspaceMiddleware
-// porque quien acepta todavia no es miembro: el invite_token es la
-// credencial (valida el workspace y el email en el service).
-// Se declara antes que las rutas con :workspace_id para que Express
-// no capture "invitations" como un workspace_id.
 workspace_router.post(
     '/invitations/accept',
     authMiddleware,
@@ -65,7 +60,6 @@ workspace_router.put(
     updateWorkspace
 )
 
-// Solo owners o admins pueden invitar a nuevas personas al workspace.
 workspace_router.post(
     '/:workspace_id/invitations',
     authMiddleware,

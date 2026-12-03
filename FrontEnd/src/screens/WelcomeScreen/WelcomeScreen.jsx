@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import './WelcomeScreen.css'
 
 function WelcomeScreen() {
@@ -57,7 +57,7 @@ function WelcomeScreen() {
           </nav>
         </div>
         <div className='welcome-navbar__right'>
-          <span className='welcome-navbar__login'>Iniciar sesión</span>
+          <Link className='welcome-navbar__login' to='/login'>Iniciar sesión</Link>
           <span className='welcome-button welcome-button--outline'>Solicitar demo</span>
           <button
             className='welcome-button welcome-button--solid'

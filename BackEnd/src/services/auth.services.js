@@ -9,12 +9,6 @@ import jwt from "jsonwebtoken"
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/**
- * Genera el token JWT de verificacion de email (valido por 7 dias).
- *
- * @param {string} email Email al que le corresponde el token
- * @returns {string}
- */
 function generate_verification_token(email) {
     return jwt.sign(
         {
@@ -27,12 +21,6 @@ function generate_verification_token(email) {
     )
 }
 
-/**
- * Arma el contenido del mail con la plantilla de verificacion y lo envia.
- *
- * @param {string} username Nombre del usuario
- * @param {string} email Email destino
- */
 async function send_verification_email(username, email) {
     const verify_email_token = generate_verification_token(email)
 
@@ -57,12 +45,6 @@ async function send_verification_email(username, email) {
     )
 }
 
-/**
- * Genera el token JWT de restablecimiento de contraseña (valido por 1 hora).
- *
- * @param {string} email Email al que le corresponde el token
- * @returns {string}
- */
 function generate_password_reset_token(email) {
     return jwt.sign(
         {
@@ -76,12 +58,6 @@ function generate_password_reset_token(email) {
     )
 }
 
-/**
- * Arma el contenido del mail de restablecimiento de contraseña y lo envia.
- *
- * @param {string} username Nombre del usuario
- * @param {string} email Email destino
- */
 async function send_password_reset_email(username, email) {
     const reset_password_token = generate_password_reset_token(email)
 
@@ -106,17 +82,6 @@ async function send_password_reset_email(username, email) {
     )
 }
 
-/**
- * Registra un usuario: valida los datos, hashea la contraseña, crea el
- * usuario y le envia el mail de verificacion. Si el mail no se pudo enviar,
- * elimina el usuario recien creado para que el email no quede bloqueado.
- *
- * @param {object} params
- * @param {string} params.username
- * @param {string} params.email
- * @param {string} params.password
- * @throws {ServerError}
- */
 export async function register_user({ username, email, password }) {
     if (!username || !email || !password) {
         throw new ServerError(
@@ -160,16 +125,6 @@ export async function register_user({ username, email, password }) {
     }
 }
 
-/**
- * Loguea un usuario: verifica que exista, compara la contraseña, chequea
- * que tenga el email verificado y crea el token de acceso.
- *
- * @param {object} params
- * @param {string} params.email
- * @param {string} params.password
- * @returns {{ auth_token: string }}
- * @throws {ServerError}
- */
 export async function login_user({ email, password }) {
     if (
         !email || !password || typeof email !== "string" || typeof password !== "string"
@@ -225,13 +180,6 @@ export async function login_user({ email, password }) {
     }
 }
 
-/**
- * Verifica el email de un usuario a partir del token recibido por query
- * o parametro de ruta.
- *
- * @param {string} verify_email_token
- * @throws {ServerError}
- */
 export async function verify_user_email(verify_email_token) {
     if (!verify_email_token) {
         throw new ServerError('Token de verificacion requerido', 400)
@@ -272,14 +220,6 @@ export async function verify_user_email(verify_email_token) {
     )
 }
 
-/**
- * Reenvia el mail de verificacion. Por seguridad no revela si la cuenta
- * existe, esta desactivada o ya fue verificada: la respuesta es siempre
- * la misma.
- *
- * @param {string} email
- * @throws {ServerError}
- */
 export async function resend_user_verification_email(email) {
     if (!email) {
         throw new ServerError('Email es requerido', 400)
@@ -300,15 +240,6 @@ export async function resend_user_verification_email(email) {
     }
 }
 
-/**
- * Inicia el flujo de restablecimiento de contraseña: si el email
- * corresponde a un usuario activo, le envia un mail con un enlace que
- * contiene el token de restablecimiento. Por seguridad la respuesta es
- * siempre la misma, exista o no la cuenta.
- *
- * @param {string} email
- * @throws {ServerError}
- */
 export async function send_user_password_reset_email(email) {
     if (!email) {
         throw new ServerError('Email es requerido', 400)
@@ -329,16 +260,6 @@ export async function send_user_password_reset_email(email) {
     }
 }
 
-/**
- * Restablece la contraseña de un usuario a partir del token recibido por
- * mail. Valida el token, verifica que exista el usuario y guarda la nueva
- * contraseña hasheada.
- *
- * @param {object} params
- * @param {string} params.reset_password_token Token recibido por querystring
- * @param {string} params.password Nueva contraseña
- * @throws {ServerError}
- */
 export async function reset_user_password({ reset_password_token, password }) {
     if (!reset_password_token) {
         throw new ServerError('Token de restablecimiento requerido', 400)

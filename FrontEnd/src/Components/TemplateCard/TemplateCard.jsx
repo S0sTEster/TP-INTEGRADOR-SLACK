@@ -1,7 +1,5 @@
 import './TemplateCard.css'
 
-// Tarjeta decorativa de la columna derecha de la homescreen.
-// Solo visual: el boton no tiene funcionalidad.
 function TemplateCard() {
     return (
         <article className='template-card'>

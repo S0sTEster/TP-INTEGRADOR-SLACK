@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import useWorkspaceContext from '../../contexts/useWorkspaceContext'
-import { getChannelMessages, sendChannelMessage } from '../../services/channelService'
+import { getChannelMessages, sendChannelMessage, subscribeToChannelMessages } from '../../services/channelService'
 import MessageList from './MessageList'
 import MessageComposer from './MessageComposer'
 import {
@@ -16,10 +16,6 @@ import {
 } from './icons'
 import './ChannelChat.css'
 
-// Cada cuanto se vuelve a pedir la lista de mensajes.
-const POLLING_INTERVAL_MS = 4000
-
-// Estado inicial: todavia no se cargo ningun canal.
 const EMPTY_MESSAGES_STATE = {
     channel_id: null,
     messages: [],
@@ -39,9 +35,6 @@ export default function ChannelChat() {
         (channel) => channel.channel_id === selected_channel_id
     )
 
-    // Guardamos los mensajes junto al canal al que pertenecen. Asi, al cambiar
-    // de canal, los mensajes del canal anterior no se muestran mientras
-    // llega la respuesta del nuevo.
     const [messages_state, setMessagesState] = useState(EMPTY_MESSAGES_STATE)
 
     const [sending, setSending] = useState(false)
@@ -69,7 +62,6 @@ export default function ChannelChat() {
                 )
             }
             catch (error) {
-                // Si falla un refresco, mantenemos los mensajes que ya teniamos.
                 setMessagesState(
                     (previous_state) => (
                         previous_state.channel_id === selected_channel_id
@@ -86,7 +78,33 @@ export default function ChannelChat() {
         [workspace_id, selected_channel_id]
     )
 
-    // Carga inicial del historial + polling cada 4s (solo si la pestana es visible).
+    const append_message = useCallback(
+        (channel_id, message) => {
+            setMessagesState(
+                (previous_state) => {
+                    if (previous_state.channel_id !== channel_id) {
+                        return previous_state
+                    }
+
+                    if (
+                        previous_state.messages.some(
+                            (existing_message) => existing_message.message_id === message.message_id
+                        )
+                    ) {
+                        return previous_state
+                    }
+
+                    return {
+                        ...previous_state,
+                        messages: [...previous_state.messages, message],
+                        error: null
+                    }
+                }
+            )
+        },
+        []
+    )
+
     useEffect(
         () => {
             if (!selected_channel_id) {
@@ -94,19 +112,38 @@ export default function ChannelChat() {
             }
 
             load_messages()
-
-            const interval_id = setInterval(
-                () => {
-                    if (document.visibilityState === 'visible') {
-                        load_messages()
-                    }
-                },
-                POLLING_INTERVAL_MS
-            )
-
-            return () => clearInterval(interval_id)
         },
         [selected_channel_id, load_messages]
+    )
+
+    useEffect(
+        () => {
+            if (!workspace_id || !selected_channel_id) {
+                return
+            }
+
+            const unsubscribe = subscribeToChannelMessages(
+                workspace_id,
+                selected_channel_id,
+                {
+                    onMessage: (message) => {
+                        append_message(selected_channel_id, message)
+                    },
+                    onError: (error_message) => {
+                        setMessagesState(
+                            (previous_state) => (
+                                previous_state.channel_id === selected_channel_id
+                                ? { ...previous_state, error: error_message }
+                                : previous_state
+                            )
+                        )
+                    }
+                }
+            )
+
+            return unsubscribe
+        },
+        [workspace_id, selected_channel_id, append_message]
     )
 
     async function handleSendMessage(contenido) {
@@ -123,21 +160,7 @@ export default function ChannelChat() {
                 contenido
             )
 
-            // El propio mensaje aparece al instante, sin esperar el polling.
-            setMessagesState(
-                (previous_state) => (
-                    previous_state.channel_id === selected_channel_id
-                    ? {
-                        ...previous_state,
-                        messages: [
-                            ...previous_state.messages,
-                            response_body.data.message_created
-                        ],
-                        error: null
-                    }
-                    : previous_state
-                )
-            )
+            append_message(selected_channel_id, response_body.data.message_created)
         }
         catch (error) {
             setMessagesState(
@@ -153,7 +176,6 @@ export default function ChannelChat() {
         }
     }
 
-    // Sin canal seleccionado: pantalla inicial del area principal.
     if (!selected_channel) {
         return (
             <div className='channel-chat channel-chat--empty'>
@@ -199,6 +221,7 @@ export default function ChannelChat() {
                             className='channel-chat__header-action channel-chat__header-action--labeled'
                             type='button'
                             title='Invitar a compañeros de equipo'
+                            aria-label='Invitar a compañeros de equipo'
                         >
                             <UserPlusIcon width={16} height={16} />
                             <span>Invitar a compañeros de equipo</span>
@@ -208,6 +231,7 @@ export default function ChannelChat() {
                             className='channel-chat__header-action channel-chat__header-action--labeled'
                             type='button'
                             title='Junta'
+                            aria-label='Junta'
                         >
                             <HeadphonesIcon width={16} height={16} />
                             <span>Junta</span>

@@ -1,7 +1,3 @@
-/* ==========================================================================
-   JoinWorkspaceScreen: acepta la invitacion a un workspace recibida
-   por mail. Mismo look & feel que VerifyEmailScreen.
-   ========================================================================== */
 
 .join-screen {
   display: flex;
@@ -17,6 +13,7 @@
 .join-card {
   width: 100%;
   max-width: 560px;
+  margin: auto;
   animation: join-card-in 360ms ease both;
 }
 
@@ -31,7 +28,6 @@
   }
 }
 
-/* Logo y encabezado ------------------------------------------------------- */
 
 .join-logo {
   display: flex;
@@ -76,7 +72,6 @@
   color: var(--color-text-muted);
 }
 
-/* Estado de la invitacion -------------------------------------------------- */
 
 .join-status {
   display: flex;
@@ -133,7 +128,6 @@
   background-color: var(--color-danger-bg);
 }
 
-/* Mensajes ---------------------------------------------------------------- */
 
 .join-message {
   font-size: var(--font-size-base);
@@ -156,7 +150,6 @@
   color: var(--color-text-muted);
 }
 
-/* Accion ------------------------------------------------------------------ */
 
 .join-action {
   display: inline-flex;
@@ -190,7 +183,6 @@
   box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
 }
 
-/* Responsive --------------------------------------------------------------- */
 
 @media (max-width: 480px) {
   .join-screen {
@@ -246,7 +238,6 @@
   }
 }
 
-/* Accesibilidad ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
   .join-card {

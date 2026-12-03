@@ -2,8 +2,10 @@ import {
     create_channel,
     get_channels_by_workspace_id,
     get_channel_messages,
-    create_channel_message
+    create_channel_message,
+    get_channel_or_fail
 } from "../services/channels.services.js"
+import { subscribeToMessageCreated } from "../events/messageEvents.js"
 
 
 export async function createChannel(request, response) {
@@ -55,7 +57,6 @@ export async function getChannelMessages(request, response) {
         {
             workspace_id,
             channel_id,
-            // authMiddleware deja el usuario del token en request.user.
             requester_id: request.user.id
         }
     )
@@ -70,6 +71,62 @@ export async function getChannelMessages(request, response) {
             }
         }
     )
+}
+
+
+function map_message_dto(message, requester_id) {
+    return {
+        message_id: message._id,
+        contenido: message.contenido,
+        nombre_autor: message.nombre_autor,
+        fecha_creacion: message.fecha_creacion,
+        es_propio: String(message.fk_id_usuario) === String(requester_id)
+    }
+}
+
+export async function streamChannelMessages(request, response) {
+    const { workspace_id, channel_id } = request.params
+
+    await get_channel_or_fail(workspace_id, channel_id)
+
+    response.set(
+        {
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+            Connection: 'keep-alive'
+        }
+    )
+    response.flushHeaders()
+
+    response.write(': conectado\n\n')
+
+    const unsubscribe = subscribeToMessageCreated((payload) => {
+        if (String(payload.channel_id) !== String(channel_id)) {
+            return
+        }
+
+        try {
+            response.write(`data: ${JSON.stringify(map_message_dto(payload.message, request.user.id))}\n\n`)
+        }
+        catch (error) {
+        }
+    })
+
+    const heartbeat_id = setInterval(
+        () => {
+            try {
+                response.write(': ping\n\n')
+            }
+            catch (error) {
+            }
+        },
+        25000
+    )
+
+    request.on('close', () => {
+        clearInterval(heartbeat_id)
+        unsubscribe()
+    })
 }
 
 

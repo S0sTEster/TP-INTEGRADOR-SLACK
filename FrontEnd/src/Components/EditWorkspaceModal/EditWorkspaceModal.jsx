@@ -11,8 +11,6 @@ const NAME_MAX_LENGTH = 30
 function EditWorkspaceModal({ onClose }) {
     const { workspace_id, workspaceResponse, refreshWorkspace } = useWorkspaceContext()
 
-    // El modal solo se monta cuando el workspace ya esta cargado, asi que
-    // precargamos el formulario con sus datos actuales.
     const workspace = workspaceResponse?.data?.workspace_selected
     const initial_state = {
         name: workspace?.name || '',
@@ -29,7 +27,6 @@ function EditWorkspaceModal({ onClose }) {
     }
 
     function handleClose() {
-        // Mientras se guardan los cambios no dejamos cerrar el modal.
         if (loading) return
         onClose()
     }
@@ -44,7 +41,6 @@ function EditWorkspaceModal({ onClose }) {
         sendRequest(() => updateWorkspace(workspace_id, formState.name, formState.description))
     }
 
-    // Al actualizar, refrescamos el workspace del contexto y cerramos el modal.
     useEffect(
         () => {
             if (response && response.data) {

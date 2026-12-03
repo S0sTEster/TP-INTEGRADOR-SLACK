@@ -22,7 +22,6 @@ function CreateChannelModal({ onClose }) {
     }
 
     function handleClose() {
-        // Mientras se crea el canal no dejamos cerrar el modal.
         if (loading) return
         onClose()
     }
@@ -37,7 +36,6 @@ function CreateChannelModal({ onClose }) {
         sendRequest(() => createChannel(workspace_id, formState.name, formState.description))
     }
 
-    // Al crear el canal, refrescamos la lista del contexto y cerramos el modal.
     useEffect(
         () => {
             if (response && response.data) {

@@ -1,7 +1,5 @@
 import './HomeNav.css'
 
-// Logo simplificado de Slack: cuatro barras redondeadas en los
-// colores de la marca, giradas como el "#" caracteristico.
 export function SlackMark() {
     return (
         <svg className='home-nav__mark' viewBox='-6 -6 36 36' aria-hidden='true'>
@@ -32,8 +30,6 @@ function Caret() {
 }
 
 
-// Barra superior decorativa de la homescreen.
-// Solo visual: ningun item tiene navegacion real.
 function HomeNav() {
     return (
         <header className='home-nav'>

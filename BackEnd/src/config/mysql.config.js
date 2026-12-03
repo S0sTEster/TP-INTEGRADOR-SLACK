@@ -18,10 +18,10 @@ export async function testMysqlConnection (){
         await pool.query('SELECT 1')
 
         console.log('MYSQL conectado correctamente')
-        return 
+        return
     }
     catch (error){
         console.error('ERROR en la conexion con MYSQL ', error)
-        return 
+        return
     }
 }

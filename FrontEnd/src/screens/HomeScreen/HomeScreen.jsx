@@ -4,7 +4,6 @@ import TemplateCard from '../../Components/TemplateCard/TemplateCard'
 import WorkspaceList from '../../Components/WorkspaceList/WorkspaceList'
 import './HomeScreen.css'
 
-// Icono de grilla para la etiqueta "Mis espacios de trabajo".
 function GridIcon() {
     return (
         <svg
@@ -27,7 +26,6 @@ function GridIcon() {
 function HomeScreen() {
     return (
         <div className='home-screen'>
-            {/* Barra superior decorativa, sin navegacion real */}
             <HomeNav />
 
             <section className='home-hero'>
@@ -38,7 +36,6 @@ function HomeScreen() {
             </section>
 
             <main className='home-content'>
-                {/* Columna izquierda: lista de espacios de trabajo */}
                 <section className='home-content__column home-content__column--list'>
                     <p className='home-section-label'>
                         <GridIcon />
@@ -73,7 +70,6 @@ function HomeScreen() {
                     </div>
                 </section>
 
-                {/* Columna derecha: tarjeta decorativa de plantillas */}
                 <aside className='home-content__column home-content__column--aside'>
                     <p className='home-section-label'>
                         <SlackMark />

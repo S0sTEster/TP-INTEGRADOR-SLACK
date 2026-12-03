@@ -30,7 +30,6 @@ function CreateWorkspaceScreen() {
     sendRequest(() => createWorkspace(formState.name, formState.description))
   }
 
-  // Al crear el workspace, volvemos al Home donde aparece en la lista.
   useEffect(() => {
     if (response && response.data) {
       navigate('/')

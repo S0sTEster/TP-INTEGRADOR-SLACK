@@ -31,32 +31,63 @@ function MemberAvatar({ member_name }) {
 }
 
 
+const ROLE_LABELS = {
+    owner: 'Owner',
+    admin: 'Admin',
+    user: 'Miembro'
+}
+
+
 function MemberRow({ member }) {
+    const rol = member.member_rol
     return (
         <li className='workspace-sidebar__member'>
             <MemberAvatar member_name={member.member_name} />
             <span className='workspace-sidebar__member-name'>
                 {member.member_name}
             </span>
-            <span className='workspace-sidebar__member-rol'>
-                {member.member_rol}
+            <span
+                className={
+                    'workspace-sidebar__member-rol'
+                    + (rol ? ` workspace-sidebar__member-rol--${rol}` : '')
+                }
+            >
+                {ROLE_LABELS[rol] || rol}
             </span>
         </li>
     )
 }
 
 
-function SectionHeader({ title, icon, addLabel, onAdd }) {
+function SectionHeader({ title, icon, addLabel, onAdd, expanded, onToggle }) {
     return (
         <div className='workspace-sidebar__section-header'>
-            <button className='workspace-sidebar__section-title' type='button'>
+            <button
+                className='workspace-sidebar__section-title'
+                type='button'
+                onClick={onToggle}
+                aria-expanded={expanded}
+            >
                 <span className='workspace-sidebar__section-icon' aria-hidden='true'>
                     {icon}
                 </span>
                 {title}
+                <svg
+                    className={
+                        'workspace-sidebar__section-chevron'
+                        + (expanded ? ' workspace-sidebar__section-chevron--open' : '')
+                    }
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    aria-hidden='true'
+                >
+                    <path d='M6 9l6 6 6-6' />
+                </svg>
             </button>
-            {/* Si recibe onAdd abre el dialogo de creacion; si no, no se muestra.
-                Asi los miembros no ven funciones de agregado que no pueden usar. */}
             {onAdd
             &&
             <button
@@ -96,7 +127,6 @@ function ChannelRow({ channel, is_selected, onSelect }) {
 }
 
 
-/* Fila de navegacion decorativa (Junta, Sintesis, Favoritos, etc). */
 function SidebarLinkRow({ icon, label, onClick, disabled }) {
     return (
         <li className='workspace-sidebar__item'>
@@ -120,7 +150,7 @@ function SidebarLinkRow({ icon, label, onClick, disabled }) {
 }
 
 
-export default function WorkspaceSidebar() {
+export default function WorkspaceSidebar({ onChannelSelected }) {
     const {
         workspaceResponse,
         membersResponse,
@@ -139,26 +169,23 @@ export default function WorkspaceSidebar() {
     const [showEditWorkspaceModal, setShowEditWorkspaceModal] = useState(false)
     const [showDeleteWorkspaceModal, setShowDeleteWorkspaceModal] = useState(false)
 
-    // Bandeja de informacion del workspace (nombre + descripcion),
-    // desplegable desde el header. Oculta por defecto.
     const [showWorkspaceInfo, setShowWorkspaceInfo] = useState(false)
     const workspaceInfoRef = useRef(null)
+
+    const [showChannels, setShowChannels] = useState(true)
+    const [showMembers, setShowMembers] = useState(true)
 
     const workspace = workspaceResponse?.data?.workspace_selected
     const workspace_description = workspace?.description?.trim()
     const members = membersResponse?.data?.members || []
     const channels = channelsResponse?.data?.channels || []
 
-    // Solo owners o admins pueden crear canales.
     const canCreateChannels = userRol === 'owner' || userRol === 'admin'
 
-    // Solo owners o admins pueden invitar a nuevas personas.
     const canInviteMembers = userRol === 'owner' || userRol === 'admin'
 
-    // Solo owners o admins pueden editar el workspace (nombre/descripcion).
     const canEditWorkspace = userRol === 'owner' || userRol === 'admin'
 
-    // Solo el owner puede eliminar el workspace.
     const canDeleteWorkspace = userRol === 'owner'
 
     function handleOpenCreateChannelModal() {
@@ -199,7 +226,11 @@ export default function WorkspaceSidebar() {
         setShowWorkspaceInfo((prev) => !prev)
     }
 
-    // Cierra la bandeja al hacer clic fuera del header del workspace.
+    function handleSelectChannel(channel_id) {
+        setSelectedChannelId(channel_id)
+        onChannelSelected?.()
+    }
+
     useEffect(
         () => {
             if (!showWorkspaceInfo) {
@@ -248,9 +279,6 @@ export default function WorkspaceSidebar() {
                         </svg>
                     </button>
 
-                    {/* Lapiz: editar el nombre (owner o admin). Engranaje:
-                        eliminar el workspace (solo owner). Para un miembro
-                        ninguno de los dos se renderiza. */}
                     {canEditWorkspace
                     &&
                     <div className='workspace-sidebar__header-tools'>
@@ -280,8 +308,6 @@ export default function WorkspaceSidebar() {
                     </div>}
                 </div>
 
-                {/* Bandeja desplegable: aca se ve la descripcion del workspace,
-                    que permanece oculta en el header. */}
                 {showWorkspaceInfo
                     && <div
                         className='workspace-sidebar__info-panel'
@@ -331,7 +357,11 @@ export default function WorkspaceSidebar() {
                         icon='#'
                         addLabel='Agregar canal'
                         onAdd={canCreateChannels ? handleOpenCreateChannelModal : undefined}
+                        expanded={showChannels}
+                        onToggle={() => setShowChannels((prev) => !prev)}
                     />
+                    {showChannels
+                    &&
                     <ul className='workspace-sidebar__list'>
                         {channelsLoading
                         &&
@@ -356,7 +386,7 @@ export default function WorkspaceSidebar() {
                                 key={channel.channel_id}
                                 channel={channel}
                                 is_selected={channel.channel_id === selected_channel_id}
-                                onSelect={setSelectedChannelId}
+                                onSelect={handleSelectChannel}
                             />
                         ))}
 
@@ -372,7 +402,7 @@ export default function WorkspaceSidebar() {
                             }
                             disabled={!canCreateChannels}
                         />}
-                    </ul>
+                    </ul>}
                 </section>
 
                 <section className='workspace-sidebar__section'>
@@ -381,7 +411,11 @@ export default function WorkspaceSidebar() {
                         icon='@'
                         addLabel='Agregar miembro'
                         onAdd={canInviteMembers ? handleOpenInviteMemberModal : undefined}
+                        expanded={showMembers}
+                        onToggle={() => setShowMembers((prev) => !prev)}
                     />
+                    {showMembers
+                    &&
                     <ul className='workspace-sidebar__list'>
                         {membersLoading
                         &&
@@ -401,11 +435,10 @@ export default function WorkspaceSidebar() {
                                 member={member}
                             />
                         ))}
-                    </ul>
+                    </ul>}
                 </section>
             </div>
 
-            {/* Footer con el acceso rapido a invitar miembros (solo admin/owner). */}
             {canInviteMembers
             &&
             <footer className='workspace-sidebar__footer'>

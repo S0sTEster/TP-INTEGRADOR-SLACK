@@ -23,11 +23,11 @@ class ChannelRepository {
     }
     async updateById(channel_id, name, description) {
         const result = await Channel.findByIdAndUpdate(
-            channel_id, 
-            { 
-                nombre: name, 
-                descripcion: description 
-            }, 
+            channel_id,
+            {
+                nombre: name,
+                descripcion: description
+            },
             { new: true }
         )
         return result
@@ -37,7 +37,6 @@ class ChannelRepository {
         return result
     }
 
-    // Elimina todos los canales de un workspace (usado al borrarlo).
     async deleteAllByWorkspaceId(workspace_id) {
         const result = await Channel.deleteMany(
             { fk_id_espacio_trabajo: workspace_id }

@@ -1,14 +1,8 @@
 import channel_repository from "../repositories/channel.repository.js"
 import channel_message_repository from "../repositories/channelMessage.repository.js"
+import { emitMessageCreated } from "../events/messageEvents.js"
 import ServerError from "../utils/error.util.js"
 
-/**
- * Valida los datos de un canal (nombre y descripcion).
- *
- * @param {string} name
- * @param {string|undefined} description
- * @throws {ServerError}
- */
 function validate_channel_data(name, description) {
     if (typeof name !== 'string' || !name.trim()) {
         throw new ServerError('El nombre del canal es obligatorio', 400)
@@ -27,16 +21,6 @@ function validate_channel_data(name, description) {
     }
 }
 
-/**
- * Crea un canal dentro de un workspace.
- *
- * @param {object} params
- * @param {string} params.workspace_id
- * @param {string} params.name
- * @param {string} [params.description]
- * @returns {Promise<object>} Canal creado
- * @throws {ServerError}
- */
 export async function create_channel({ workspace_id, name, description }) {
     validate_channel_data(name, description)
 
@@ -49,13 +33,6 @@ export async function create_channel({ workspace_id, name, description }) {
     return channel_created
 }
 
-/**
- * Devuelve la lista de canales de un workspace (id, nombre y descripcion),
- * aplanados para que el frontend los consuma directamente.
- *
- * @param {string} workspace_id
- * @returns {Promise<Array<{ channel_id: string, channel_name: string, channel_description: string }>>}
- */
 export async function get_channels_by_workspace_id(workspace_id) {
     const channels = await channel_repository.getAllChannelsByWorkpaceId(workspace_id)
 
@@ -68,16 +45,7 @@ export async function get_channels_by_workspace_id(workspace_id) {
         }))
 }
 
-/**
- * Valida que el canal exista y pertenezca al workspace indicado.
- * Evita leer o escribir mensajes de canales ajenos cambiando el id en la URL.
- *
- * @param {string} workspace_id
- * @param {string} channel_id
- * @returns {Promise<object>} Canal encontrado
- * @throws {ServerError}
- */
-async function get_channel_or_fail(workspace_id, channel_id) {
+export async function get_channel_or_fail(workspace_id, channel_id) {
     const channel_selected = await channel_repository.getChannelById(channel_id)
 
     if (!channel_selected) {
@@ -91,12 +59,6 @@ async function get_channel_or_fail(workspace_id, channel_id) {
     return channel_selected
 }
 
-/**
- * Valida el contenido de un mensaje.
- *
- * @param {string} contenido
- * @throws {ServerError}
- */
 function validate_message_content(contenido) {
     if (typeof contenido !== 'string' || !contenido.trim()) {
         throw new ServerError('El mensaje no puede estar vacio', 400)
@@ -107,17 +69,6 @@ function validate_message_content(contenido) {
     }
 }
 
-/**
- * Devuelve los mensajes de un canal (orden ascendente) con un DTO plano.
- * Cada mensaje indica si es propio del usuario que hace la peticion.
- *
- * @param {object} params
- * @param {string} params.workspace_id
- * @param {string} params.channel_id
- * @param {string} params.requester_id
- * @returns {Promise<Array<{ message_id: string, contenido: string, nombre_autor: string, fecha_creacion: Date, es_propio: boolean }>>}
- * @throws {ServerError}
- */
 export async function get_channel_messages({ workspace_id, channel_id, requester_id }) {
     await get_channel_or_fail(workspace_id, channel_id)
 
@@ -132,18 +83,6 @@ export async function get_channel_messages({ workspace_id, channel_id, requester
     }))
 }
 
-/**
- * Crea un mensaje dentro de un canal.
- *
- * @param {object} params
- * @param {string} params.workspace_id
- * @param {string} params.channel_id
- * @param {string} params.contenido
- * @param {string} params.author_id
- * @param {string} params.author_name
- * @returns {Promise<object>} Mensaje creado (DTO plano)
- * @throws {ServerError}
- */
 export async function create_channel_message({ workspace_id, channel_id, contenido, author_id, author_name }) {
     await get_channel_or_fail(workspace_id, channel_id)
     validate_message_content(contenido)
@@ -154,6 +93,8 @@ export async function create_channel_message({ workspace_id, channel_id, conteni
         author_id,
         author_name
     )
+
+    emitMessageCreated({ workspace_id, channel_id, message: message_created })
 
     return {
         message_id: message_created._id,

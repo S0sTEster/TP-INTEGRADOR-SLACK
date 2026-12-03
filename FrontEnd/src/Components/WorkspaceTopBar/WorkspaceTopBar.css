@@ -1,7 +1,3 @@
-/* ==========================================================================
-   WorkspaceTopBar: barra superior decorativa de la pantalla de workspace
-   (flechas de navegacion, busqueda global y ayuda).
-   ========================================================================== */
 
 .workspace-topbar {
   display: flex;
@@ -20,7 +16,10 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
-/* ---------- Navegacion (atrás / adelante / historial) ---------- */
+.workspace-topbar__menu {
+  display: none;
+}
+
 
 .workspace-topbar__nav {
   display: flex;
@@ -51,7 +50,6 @@
   color: #ffffff;
 }
 
-/* ---------- Busqueda del workspace ---------- */
 
 .workspace-topbar__search {
   display: flex;
@@ -74,7 +72,6 @@
   text-overflow: ellipsis;
 }
 
-/* ---------- Zona derecha: ayuda ---------- */
 
 .workspace-topbar__right {
   display: flex;
@@ -105,4 +102,38 @@
 .workspace-topbar__help:hover {
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .workspace-topbar__nav {
+    display: none;
+  }
+
+  .workspace-topbar__menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-base),
+      color var(--transition-base);
+  }
+
+  .workspace-topbar__menu:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  .workspace-topbar__menu:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
 }

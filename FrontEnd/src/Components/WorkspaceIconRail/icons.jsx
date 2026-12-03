@@ -1,4 +1,3 @@
-/* Iconos decorativos del rail izquierdo (estilo feather, currentColor). */
 
 const base_props = {
     width: 22,

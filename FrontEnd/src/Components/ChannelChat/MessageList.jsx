@@ -17,7 +17,6 @@ function get_day_key(date) {
 }
 
 
-// Devuelve la etiqueta del divider de fecha ("Hoy", "Ayer" o la fecha).
 function get_day_label(date) {
     const message_date = new Date(date)
     message_date.setHours(0, 0, 0, 0)
@@ -83,10 +82,7 @@ function MessageRow({ message }) {
 }
 
 
-// Encabezado de bienvenida del canal, con tarjetas decorativas como en Slack.
-// Cada tarjeta se puede cerrar con la X de su esquina superior izquierda.
 function WelcomeHeader({ channel }) {
-    // Tarjetas cerradas por el usuario: dejan de mostrarse.
     const [hidden_cards, set_hidden_cards] = useState({})
 
     function close_card(card_id) {
@@ -179,7 +175,6 @@ function WelcomeHeader({ channel }) {
 }
 
 
-// Divider de fecha: linea a lo ancho con una pastilla centrada ("Hoy", "Ayer"...).
 function DayDivider({ date }) {
     return (
         <li className='channel-chat__day-divider' role='presentation'>
@@ -196,12 +191,10 @@ export default function MessageList({ channel, messages, loading }) {
     const container_ref = useRef(null)
     const bottom_ref = useRef(null)
 
-    // Id del ultimo mensaje: cambia solo cuando llega un mensaje nuevo.
     const last_message_id = messages.length > 0
         ? messages[messages.length - 1].message_id
         : null
 
-    // Valores del render anterior, para saber que cambio.
     const previous_values_ref = useRef({ channel_id: null, last_message_id: null })
 
     useEffect(
@@ -209,14 +202,11 @@ export default function MessageList({ channel, messages, loading }) {
             const previous_values = previous_values_ref.current
             previous_values_ref.current = { channel_id: channel?.channel_id, last_message_id }
 
-            // Canal nuevo (o primera carga): siempre va al final del historial.
             if (previous_values.channel_id !== channel?.channel_id) {
                 bottom_ref.current?.scrollIntoView({ block: 'end' })
                 return
             }
 
-            // Mensaje nuevo: baja solo si el usuario esta cerca del final,
-            // para no arrastrarlo mientras lee el historial.
             if (previous_values.last_message_id === last_message_id) {
                 return
             }
@@ -244,7 +234,6 @@ export default function MessageList({ channel, messages, loading }) {
         )
     }
 
-    // Agrupamos los mensajes por dia para poner el divider de fecha.
     const rows = []
     let previous_day_key = null
 

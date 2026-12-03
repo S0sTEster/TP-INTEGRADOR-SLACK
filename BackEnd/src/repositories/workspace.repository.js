@@ -14,8 +14,6 @@ class WorkspaceRepository {
         await Workspace.findByIdAndDelete(workspace_id)
     }
 
-    // Con { new: true } devuelve el documento ya actualizado (y no el previo),
-    // para que el controller pueda responder con los datos frescos.
     async updateById(workspace_id, update_data){
         const workspace_updated = await Workspace.findByIdAndUpdate(
             workspace_id,

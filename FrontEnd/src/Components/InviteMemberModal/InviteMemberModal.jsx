@@ -5,14 +5,17 @@ import useWorkspaceContext from '../../contexts/useWorkspaceContext'
 import { createWorkspaceInvitation } from '../../services/workspaceService'
 import './InviteMemberModal.css'
 
-// Los unicos roles que el backend acepta al invitar (nunca 'owner').
 const INVITABLE_ROLES = [
     { value: 'user', label: 'Miembro' },
     { value: 'admin', label: 'Administrador' }
 ]
 
 function InviteMemberModal({ onClose }) {
-    const { workspace_id } = useWorkspaceContext()
+    const { workspace_id, userRol } = useWorkspaceContext()
+
+    const available_roles = userRol === 'owner'
+        ? INVITABLE_ROLES
+        : INVITABLE_ROLES.filter((rol) => rol.value !== 'admin')
 
     const initial_state = { guest_email: '', rol: 'user' }
     const { formState, handleChangeInput } = useForm(initial_state)
@@ -25,7 +28,6 @@ function InviteMemberModal({ onClose }) {
     }
 
     function handleClose() {
-        // Mientras se envia la invitacion no dejamos cerrar el modal.
         if (loading) return
         onClose()
     }
@@ -42,8 +44,6 @@ function InviteMemberModal({ onClose }) {
         )
     }
 
-    // Cuando la invitacion se envia, mostramos el estado y el modal
-    // se cierra solo: no hay nada que refrescar porque todavia no entro.
     useEffect(
         () => {
             if (response && response.data) {
@@ -113,7 +113,7 @@ function InviteMemberModal({ onClose }) {
                             value={formState.rol}
                             onChange={handleInputChange}
                         >
-                            {INVITABLE_ROLES.map((rol) => (
+                            {available_roles.map((rol) => (
                                 <option key={rol.value} value={rol.value}>
                                     {rol.label}
                                 </option>

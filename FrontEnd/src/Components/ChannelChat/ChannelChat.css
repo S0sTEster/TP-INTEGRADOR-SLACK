@@ -1,19 +1,12 @@
-/* ==========================================================================
-   ChannelChat: area de chat a la derecha de la pantalla de workspace.
-   Tema oscuro aubergine, fiel a la referencia de Slack.
-   ========================================================================== */
 
 .channel-chat {
-  /* Paleta local del chat (tema oscuro de marca). */
   --chat-bg: #1e1c22;
   --chat-bg-header: #17161b;
   --chat-border: rgba(255, 255, 255, 0.12);
   --chat-text: #f6f4f7;
   --chat-text-muted: rgba(255, 255, 255, 0.55);
-  --chat-own-bg: rgba(255, 255, 255, 0.06);
   --chat-pill-bg: #45424a;
 
-  /* Espacio extra grande para el welcome (no existe en los tokens globales). */
   --space-8: 64px;
 
   display: flex;
@@ -24,7 +17,6 @@
   overflow: hidden;
 }
 
-/* ---------- Header del canal ---------- */
 
 .channel-chat__header {
   flex-shrink: 0;
@@ -67,7 +59,6 @@
   flex-shrink: 0;
 }
 
-/* Botones redondos solo-icono del header. */
 .channel-chat__icon-button {
   display: flex;
   align-items: center;
@@ -90,7 +81,6 @@
   color: var(--chat-text);
 }
 
-/* Botones con etiqueta del header (Invitar, Junta). */
 .channel-chat__header-action {
   display: flex;
   align-items: center;
@@ -121,7 +111,6 @@
   text-overflow: ellipsis;
 }
 
-/* ---------- Pestanas bajo el header ---------- */
 
 .channel-chat__tabs {
   display: flex;
@@ -162,7 +151,6 @@
   font-size: var(--font-size-lg);
 }
 
-/* ---------- Zona de mensajes ---------- */
 
 .channel-chat__messages {
   flex: 1;
@@ -187,7 +175,6 @@
   font-size: var(--font-size-sm);
 }
 
-/* ---------- Pantalla de bienvenida ---------- */
 
 .channel-chat__welcome {
   padding: var(--space-8) var(--space-5) var(--space-5);
@@ -215,10 +202,10 @@
   line-height: var(--line-height-base);
 }
 
-/* Tarjetas decorativas del welcome. */
 
 .channel-chat__welcome-cards {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
@@ -227,7 +214,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 176px;
+  width: clamp(150px, 42%, 176px);
+  min-width: 150px;
   height: 224px;
   padding: var(--space-4);
   border-radius: var(--radius-sm);
@@ -235,7 +223,6 @@
   overflow: hidden;
 }
 
-/* Boton de cerrar de la tarjeta, en la esquina superior izquierda. */
 
 .channel-chat__card-close {
   position: absolute;
@@ -266,7 +253,6 @@
   color: #ffffff;
 }
 
-/* El titulo deja lugar a la X cuando la tarjeta es cerrable. */
 .channel-chat__card .channel-chat__card-title {
   padding-left: 24px;
 }
@@ -292,7 +278,6 @@
   position: relative;
 }
 
-/* Illustracion de la tarjeta GIF: mini panel blanco con grilla de emojis. */
 
 .channel-chat__gif-panel {
   position: absolute;
@@ -322,7 +307,6 @@
   font-size: 1.125rem;
 }
 
-/* Illustracion de la tarjeta Invitar: avatares flotantes. */
 
 .channel-chat__invite-avatar {
   position: absolute;
@@ -354,7 +338,6 @@
   background-color: #e75a8b;
 }
 
-/* ---------- Divider de fecha ---------- */
 
 .channel-chat__day-divider {
   display: flex;
@@ -384,21 +367,12 @@
   font-weight: 700;
 }
 
-/* ---------- Mensaje individual ---------- */
 
 .channel-message {
   display: flex;
   gap: var(--space-3);
   padding: var(--space-1) var(--space-5);
   border-radius: var(--radius-sm);
-}
-
-.channel-message:hover {
-  background-color: rgba(255, 255, 255, 0.04);
-}
-
-.channel-message--own {
-  background-color: var(--chat-own-bg);
 }
 
 .channel-message__avatar {
@@ -445,7 +419,6 @@
   overflow-wrap: break-word;
 }
 
-/* ---------- Barra de error ---------- */
 
 .channel-chat__error {
   flex-shrink: 0;
@@ -456,7 +429,6 @@
   font-size: var(--font-size-sm);
 }
 
-/* ---------- Composer ---------- */
 
 .channel-chat__composer {
   flex-shrink: 0;
@@ -476,7 +448,6 @@
   border-color: rgba(255, 255, 255, 0.38);
 }
 
-/* Barra de herramientas de formato (decorativa). */
 
 .channel-chat__composer-toolbar {
   display: flex;
@@ -559,7 +530,6 @@
   flex-shrink: 0;
 }
 
-/* Area de texto. */
 
 .channel-chat__composer-input {
   resize: none;
@@ -583,7 +553,6 @@
   opacity: 0.6;
 }
 
-/* Fila inferior: iconos a la izquierda, enviar a la derecha. */
 
 .channel-chat__composer-bottom {
   display: flex;
@@ -624,7 +593,6 @@
     color var(--transition-base);
 }
 
-/* El avion se enciende cuando hay un mensaje para enviar. */
 .channel-chat__send:enabled {
   color: #2bac76;
 }
@@ -643,7 +611,6 @@
   border-radius: 4px;
 }
 
-/* ---------- Estado sin canal seleccionado ---------- */
 
 .channel-chat--empty {
   display: flex;
@@ -674,4 +641,118 @@
 .channel-chat__empty-text {
   margin: 0;
   color: var(--chat-text-muted);
+}
+
+
+@media (max-width: 720px) {
+  .channel-chat__header-top {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .channel-chat__tabs {
+    padding: 0 var(--space-3);
+  }
+
+  .channel-message {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .channel-chat__status,
+  .channel-chat__error {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .channel-chat__composer {
+    padding: var(--space-1) var(--space-3) var(--space-3);
+  }
+
+  .channel-chat__welcome {
+    padding: var(--space-6) var(--space-4) var(--space-4);
+  }
+
+  .channel-chat__welcome-title {
+    font-size: 1.375rem;
+  }
+
+  .channel-chat__welcome-emoji {
+    font-size: 1.375rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .channel-chat__header-top {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .channel-chat__header-action--labeled span {
+    display: none;
+  }
+
+  .channel-chat__tab {
+    font-size: 0.75rem;
+  }
+
+  .channel-chat__welcome-cards {
+    margin-top: var(--space-5);
+  }
+
+  .channel-chat__card {
+    width: clamp(132px, 46%, 176px);
+    min-width: 132px;
+    height: 200px;
+  }
+
+  .channel-chat__invite-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 1.5rem;
+  }
+
+  .channel-chat__composer-bottom {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .channel-chat__header-name {
+    font-size: 0.9375rem;
+  }
+
+  .channel-chat__messages {
+    padding-bottom: var(--space-2);
+  }
+
+  .channel-chat__welcome {
+    padding: var(--space-5) var(--space-3) var(--space-3);
+  }
+
+  .channel-chat__welcome-title {
+    font-size: 1.25rem;
+  }
+
+  .channel-chat__welcome-emoji {
+    font-size: 1.25rem;
+  }
+
+  .channel-chat__card {
+    width: 100%;
+    min-width: 0;
+    height: 190px;
+  }
+
+  .channel-message__avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8125rem;
+  }
+
+  .channel-chat__empty-emoji {
+    font-size: 2rem;
+  }
+
+  .channel-chat__empty-title {
+    font-size: var(--font-size-lg);
+  }
 }

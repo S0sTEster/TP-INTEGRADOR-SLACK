@@ -2,7 +2,6 @@ import useWorkspaceContext from '../../contexts/useWorkspaceContext'
 import './WorkspaceTopBar.css'
 
 
-/* Iconos decorativos de la barra superior (estilo feather, currentColor). */
 
 function ArrowLeftIcon() {
     return (
@@ -84,15 +83,44 @@ function SearchIcon({ size = 15 }) {
 }
 
 
-/* Barra superior decorativa, como la ventana de Slack: navegacion,
-   busqueda del workspace y avatar a la derecha. Sin comportamiento real. */
-export default function WorkspaceTopBar() {
+function MenuIcon() {
+    return (
+        <svg
+            width='18'
+            height='18'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='2'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            aria-hidden='true'
+        >
+            <line x1='3' y1='6' x2='21' y2='6' />
+            <line x1='3' y1='12' x2='21' y2='12' />
+            <line x1='3' y1='18' x2='21' y2='18' />
+        </svg>
+    )
+}
+
+
+export default function WorkspaceTopBar({ onToggleSidebar }) {
     const { workspaceResponse } = useWorkspaceContext()
 
     const workspace_name = workspaceResponse?.data?.workspace_selected?.name || ''
 
     return (
         <header className='workspace-topbar'>
+            <button
+                className='workspace-topbar__menu'
+                type='button'
+                title='Barra lateral'
+                aria-label='Abrir barra lateral'
+                onClick={onToggleSidebar}
+            >
+                <MenuIcon />
+            </button>
+
             <div className='workspace-topbar__nav'>
                 <button
                     className='workspace-topbar__icon-button'

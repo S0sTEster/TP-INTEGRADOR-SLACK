@@ -1,6 +1,3 @@
-/* ==========================================================================
-   LoginScreen
-   ========================================================================== */
 
 .login-screen {
   min-height: 100vh;
@@ -28,7 +25,6 @@
   }
 }
 
-/* Logo y encabezado ------------------------------------------------------- */
 
 .login-logo {
   display: flex;
@@ -73,7 +69,6 @@
   color: var(--color-text-muted);
 }
 
-/* Formulario -------------------------------------------------------------- */
 
 .login-form {
   display: flex;
@@ -115,7 +110,6 @@
     0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
 }
 
-/* Mensajes ---------------------------------------------------------------- */
 
 .form-message {
   padding: 10px 12px;
@@ -133,7 +127,6 @@
   background-color: var(--color-success-bg);
 }
 
-/* Botón ------------------------------------------------------------------- */
 
 .login-button {
   display: inline-flex;
@@ -246,7 +239,6 @@
   }
 }
 
-/* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 480px) {
   .login-screen {
@@ -302,7 +294,6 @@
   }
 }
 
-/* Pantallas bajas: permitir scroll sin recortar el contenido */
 @media (max-height: 640px) {
   .login-screen {
     padding-top: var(--space-5);
@@ -317,7 +308,6 @@
   }
 }
 
-/* Accesibilidad ----------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .login-card {

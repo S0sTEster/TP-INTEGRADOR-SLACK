@@ -66,7 +66,6 @@ const WorkspaceProvider = ({ children }) => {
         error: channelsError
     })
 
-    // Vuelve a pedir los canales del workspace (por ejemplo, despues de crear uno).
     const refreshChannels = useCallback(
         () => {
             sendChannelsRequest(
@@ -76,8 +75,6 @@ const WorkspaceProvider = ({ children }) => {
         [workspace_id, sendChannelsRequest]
     )
 
-    // Vuelve a pedir el workspace (por ejemplo, despues de editarlo),
-    // para que sidebar y topbar muestren el nombre/descripcion al dia.
     const refreshWorkspace = useCallback(
         () => {
             sendWorkspaceRequest(
@@ -87,10 +84,8 @@ const WorkspaceProvider = ({ children }) => {
         [workspace_id, sendWorkspaceRequest]
     )
 
-    // Rol del usuario que esta viendo este workspace (lo manda getWorkspaceById).
     const userRol = workspaceResponse?.data?.user_rol
 
-    // Canal seleccionado en el sidebar. El chat de la derecha depende de esto.
     const [selected_channel_id, setSelectedChannelId] = useState(null)
 
     const value = {

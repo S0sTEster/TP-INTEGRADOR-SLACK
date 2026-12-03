@@ -14,7 +14,6 @@ import {
 } from './icons'
 
 
-// Boton de icono de la barra de herramientas (decorativo, como en Slack).
 function ToolButton({ title, children }) {
     return (
         <button
@@ -30,7 +29,6 @@ function ToolButton({ title, children }) {
 }
 
 
-// Separador vertical entre grupos de iconos de la barra.
 function ToolDivider() {
     return <span className='channel-chat__tool-divider' aria-hidden='true' />
 }
@@ -42,8 +40,6 @@ export default function MessageComposer({ channel_name, disabled, onSendMessage 
 
     const can_send = !disabled && contenido.trim().length > 0
 
-    // El textarea crece con el contenido hasta el maximo del CSS (150px);
-    // pasado ese limite, aparece el scroll interno como en Slack.
     function resize_textarea() {
         const textarea = textarea_ref.current
 
@@ -72,7 +68,6 @@ export default function MessageComposer({ channel_name, disabled, onSendMessage 
     }
 
     function handle_key_down(event) {
-        // Enter envia el mensaje; Shift+Enter hace salto de linea.
         if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault()
             handle_send()

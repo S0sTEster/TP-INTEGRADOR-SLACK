@@ -2,7 +2,6 @@ import { Link } from 'react-router'
 import useWorkspaceList from '../../hooks/useWorkspaceList'
 import './WorkspaceList.css'
 
-// Paleta de colores para los recuadros de iniciales de los miembros.
 const MEMBER_COLORS = [
     '#36c5f0',
     '#2eb67d',
@@ -35,7 +34,6 @@ function MemberInitial({ member_name }) {
 }
 
 
-// Logo de los espacios de trabajo: formas geometricas azules y verdes.
 function WorkspaceAvatar() {
     return (
         <svg
@@ -53,12 +51,10 @@ function WorkspaceAvatar() {
 
 function WorkspaceRow({ workspace }) {
     const members = workspace.members || []
-    // En la referencia solo se muestra el avatar del primer miembro.
     const first_member = members[0]
     const member_count = members.length
 
     return (
-        // Al clickear lleva al detalle del workspace (/workspace/:workspace_id).
         <Link to={`/workspace/${workspace._id}`} className='workspace-row'>
             <WorkspaceAvatar />
 

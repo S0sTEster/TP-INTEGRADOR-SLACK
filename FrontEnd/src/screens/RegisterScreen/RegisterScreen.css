@@ -1,6 +1,3 @@
-/* ==========================================================================
-   RegisterScreen
-   ========================================================================== */
 
 .register-screen {
   min-height: 100vh;
@@ -28,7 +25,6 @@
   }
 }
 
-/* Logo y encabezado ------------------------------------------------------- */
 
 .register-logo {
   display: flex;
@@ -73,7 +69,6 @@
   color: var(--color-text-muted);
 }
 
-/* Formulario -------------------------------------------------------------- */
 
 .register-form {
   display: flex;
@@ -115,7 +110,6 @@
     0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
 }
 
-/* Mensajes ---------------------------------------------------------------- */
 
 .form-message {
   padding: 10px 12px;
@@ -133,7 +127,6 @@
   background-color: var(--color-success-bg);
 }
 
-/* Botón ------------------------------------------------------------------- */
 
 .register-button {
   display: inline-flex;
@@ -190,7 +183,6 @@
   }
 }
 
-/* Link a login -------------------------------------------------------------- */
 
 .register-login {
   margin-top: var(--space-4);
@@ -209,7 +201,6 @@
   text-decoration: underline;
 }
 
-/* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 480px) {
   .register-screen {
@@ -265,7 +256,6 @@
   }
 }
 
-/* Pantallas bajas: permitir scroll sin recortar el contenido */
 @media (max-height: 640px) {
   .register-screen {
     padding-top: var(--space-5);
@@ -280,7 +270,6 @@
   }
 }
 
-/* Accesibilidad ----------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .register-card {

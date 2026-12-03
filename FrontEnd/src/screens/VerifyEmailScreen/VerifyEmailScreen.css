@@ -1,6 +1,3 @@
-/* ==========================================================================
-   VerifyEmailScreen
-   ========================================================================== */
 
 .verify-screen {
   display: flex;
@@ -16,6 +13,7 @@
 .verify-card {
   width: 100%;
   max-width: 560px;
+  margin: auto;
   animation: verify-card-in 360ms ease both;
 }
 
@@ -30,7 +28,6 @@
   }
 }
 
-/* Logo y encabezado ------------------------------------------------------- */
 
 .verify-logo {
   display: flex;
@@ -75,7 +72,6 @@
   color: var(--color-text-muted);
 }
 
-/* Estado de la verificación ----------------------------------------------- */
 
 .verify-status {
   display: flex;
@@ -132,7 +128,6 @@
   background-color: var(--color-danger-bg);
 }
 
-/* Mensajes ---------------------------------------------------------------- */
 
 .verify-message {
   font-size: var(--font-size-base);
@@ -155,7 +150,6 @@
   color: var(--color-text-muted);
 }
 
-/* Acción ------------------------------------------------------------------ */
 
 .verify-action {
   display: inline-flex;
@@ -189,7 +183,6 @@
   box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
 }
 
-/* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 480px) {
   .verify-screen {
@@ -245,7 +238,6 @@
   }
 }
 
-/* Accesibilidad ----------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .verify-card {

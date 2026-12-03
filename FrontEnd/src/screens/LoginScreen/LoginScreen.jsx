@@ -35,8 +35,6 @@ function LoginScreen() {
       if (response && response.data) {
         localStorage.setItem('auth_token', response.data.auth_token)
 
-        // Si habia una accion pendiente (por ejemplo, aceptar una
-        // invitacion a un workspace), volvemos a ella en vez de al home.
         const redirect_after_login = sessionStorage.getItem('redirect_after_login')
 
         if (redirect_after_login) {

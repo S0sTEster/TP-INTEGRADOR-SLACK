@@ -5,7 +5,7 @@ let connectionPromise = null;
 
 async function connectMongoDB() {
     if (mongoose.connection.readyState === 1) {
-        
+
         return mongoose.connection;
     }
 

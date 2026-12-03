@@ -11,20 +11,11 @@ import jwt from "jsonwebtoken"
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Roles que se pueden asignar al invitar (nunca se invita como owner).
 const INVITABLE_ROLES = ['user', 'admin']
 
-// Validez del token de invitacion.
 const INVITATION_TOKEN_EXPIRES_IN = '7d'
 const INVITATION_EXPIRATION_DAYS = 7
 
-/**
- * Valida los datos de un workspace (nombre y descripcion).
- *
- * @param {string} name
- * @param {string|undefined} description
- * @throws {ServerError}
- */
 function validate_workspace_data(name, description) {
     if (typeof name !== 'string' || !name.trim()) {
         throw new ServerError('El nombre del workspace es obligatorio', 400)
@@ -43,18 +34,6 @@ function validate_workspace_data(name, description) {
     }
 }
 
-/**
- * Crea un workspace y le asigna la membresia 'owner' al usuario que lo creo.
- * Si la membresia no se puede crear, elimina el workspace recien creado
- * para que no quede un workspace huerfano.
- *
- * @param {object} params
- * @param {string} params.user_id Id del usuario (owner)
- * @param {string} params.name
- * @param {string} [params.description]
- * @returns {{ workspace_created: object, owner_membership: object }}
- * @throws {ServerError}
- */
 export async function create_workspace({ user_id, name, description }) {
     validate_workspace_data(name, description)
 
@@ -71,7 +50,6 @@ export async function create_workspace({ user_id, name, description }) {
             'owner'
         )
     } catch (error) {
-        // Si falla la membresia del owner, no dejamos un workspace huerfano.
         await workspace_repository.deleteById(workspace_created._id)
         throw error
     }
@@ -82,15 +60,6 @@ export async function create_workspace({ user_id, name, description }) {
     }
 }
 
-/**
- * Devuelve los workspaces a los que pertenece un usuario, cada uno con el
- * rol del usuario en ese workspace y la lista de sus miembros (nombre y rol).
- * El repositorio devuelve membresias con el workspace populado, aplanamos
- * para que el frontend reciba workspaces + rol + members.
- *
- * @param {string} user_id
- * @returns {Promise<Array<{ name: string, description: string, fecha_creacion: Date, rol: string, members: Array<{ member_id: string, member_name: string, member_rol: string }> }>>}
- */
 export async function get_workspaces_by_user(user_id) {
     const memberships = await member_repository.getAllWorkspaceByUserId(user_id)
 
@@ -102,7 +71,6 @@ export async function get_workspaces_by_user(user_id) {
             const workspace_memberships = await member_repository
                 .getAllMembershipsByWorkspaceId(workspace._id)
 
-            // Cada miembro: id de la membresia, nombre del usuario y rol.
             const members = workspace_memberships
                 .filter((workspace_membership) => workspace_membership.fk_id_usuario)
                 .map((workspace_membership) => ({
@@ -121,13 +89,6 @@ export async function get_workspaces_by_user(user_id) {
     return Promise.all(workspaces)
 }
 
-/**
- * Devuelve la lista de miembros de un workspace (id de la membresia,
- * nombre, email y rol del usuario).
- *
- * @param {string} workspace_id
- * @returns {Promise<Array<{ member_id: string, member_name: string, member_email: string, member_rol: string }>>}
- */
 export async function get_workspace_members(workspace_id) {
     const workspace_memberships = await member_repository
         .getAllMembershipsByWorkspaceId(workspace_id)
@@ -144,17 +105,6 @@ export async function get_workspace_members(workspace_id) {
     return members
 }
 
-/**
- * Actualiza un workspace (nombre y/o descripcion) y devuelve el documento
- * ya actualizado. Valida y recorta los datos antes de guardar.
- *
- * @param {string} workspace_id
- * @param {object} update_data
- * @param {string} update_data.name
- * @param {string} [update_data.description]
- * @returns {Promise<object>} Workspace actualizado
- * @throws {ServerError}
- */
 export async function update_workspace(workspace_id, update_data) {
     const { name, description } = update_data
 
@@ -174,16 +124,7 @@ export async function update_workspace(workspace_id, update_data) {
     return workspace_updated
 }
 
-/**
- * Elimina un workspace y todo su contenido: los mensajes de sus canales,
- * los canales y las membresias de sus miembros.
- *
- * @param {string} workspace_id
- * @returns {Promise<void>}
- */
 export async function delete_workspace(workspace_id) {
-    // Primero juntamos los canales: necesitamos sus ids para borrar
-    // los mensajes que cuelgan de ellos.
     const workspace_channels = await channel_repository
         .getAllChannelsByWorkpaceId(workspace_id)
     const channel_ids = workspace_channels.map((channel) => channel._id)
@@ -197,16 +138,6 @@ export async function delete_workspace(workspace_id) {
     await workspace_repository.deleteById(workspace_id)
 }
 
-/**
- * Genera el token JWT de invitacion a un workspace (valido por 7 dias).
- * Igual que el resto de los tokens del sistema, lleva un `purpose` para
- * que no se pueda reusar un token de invitacion para otra accion.
- *
- * @param {string} guest_email Email de la persona invitada
- * @param {string} workspace_id Workspace al que se la invita
- * @param {string} rol Rol que va a tener al unirse
- * @returns {string}
- */
 function generate_invitation_token(guest_email, workspace_id, rol) {
     return jwt.sign(
         {
@@ -222,23 +153,7 @@ function generate_invitation_token(guest_email, workspace_id, rol) {
     )
 }
 
-/**
- * Invita a una persona (por email) a unirse a un workspace: genera el
- * token de invitacion y le envia un mail con el enlace para unirse.
- * Si la persona ya es miembro, la invitacion se rechaza. Si todavia no
- * tiene cuenta, igual se la invita: el mail le pide registrarse y el
- * token queda esperando dentro de su validez.
- *
- * @param {object} params
- * @param {string} params.workspace_id
- * @param {object} params.workspace Workspace al que se invita (debe venir con name)
- * @param {object} params.inviter Usuario que invita (debe venir con name, como authMiddleware)
- * @param {string} params.guest_email Email de la persona invitada
- * @param {string} [params.rol='user'] Rol que va a tener al unirse
- * @returns {{ guest_email: string, rol: string, expiration_days: number }}
- * @throws {ServerError}
- */
-export async function create_workspace_invitation({ workspace_id, workspace, inviter, guest_email, rol }) {
+export async function create_workspace_invitation({ workspace_id, workspace, inviter, inviter_rol, guest_email, rol }) {
     if (!guest_email || !EMAIL_REGEX.test(guest_email)) {
         throw new ServerError('El email de la persona a invitar es invalido', 400)
     }
@@ -247,6 +162,10 @@ export async function create_workspace_invitation({ workspace_id, workspace, inv
 
     if (!INVITABLE_ROLES.includes(assigned_rol)) {
         throw new ServerError('El rol de la invitacion es invalido', 400)
+    }
+
+    if (assigned_rol === 'admin' && inviter_rol !== 'owner') {
+        throw new ServerError('Solo el owner puede invitar administradores a este espacio de trabajo', 403)
     }
 
     const guest_user = await user_repository.getByEmail(guest_email)
@@ -300,19 +219,6 @@ export async function create_workspace_invitation({ workspace_id, workspace, inv
     }
 }
 
-/**
- * Acepta una invitacion a un workspace a partir del token recibido por
- * mail. Valida el token, verifica que el email del token coincida con
- * el de la cuenta logueada (asi un tercero con el link no puede entrar
- * con otra cuenta) y crea la membresia con el rol asignado.
- *
- * @param {object} params
- * @param {string} params.user_id Id del usuario logueado
- * @param {string} params.user_email Email del usuario logueado
- * @param {string} params.invite_token Token recibido por querystring
- * @returns {{ workspace_id: string, workspace_name: string, rol: string, membership: object }}
- * @throws {ServerError}
- */
 export async function accept_workspace_invitation({ user_id, user_email, invite_token }) {
     if (!invite_token) {
         throw new ServerError('Token de invitacion requerido', 400)

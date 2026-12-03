@@ -1,11 +1,9 @@
-/* ==========================================================================
-   WorkspaceScreen: barra superior + rail de iconos + sidebar + chat.
-   ========================================================================== */
 
 .workspace-screen {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -18,18 +16,92 @@
 
 .workspace-screen__main {
   min-width: 0;
-  /* El chat maneja su propio scroll y padding. */
   overflow: hidden;
   background-color: var(--color-bg);
 }
 
+
+.workspace-screen__backdrop {
+  display: none;
+}
+
+
 @media (max-width: 720px) {
-  .workspace-topbar,
-  .workspace-icon-rail {
-    display: none;
+  .workspace-screen__body {
+    grid-template-columns: 72px 1fr;
   }
 
+  .workspace-sidebar {
+    position: fixed;
+    top: 40px;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: min(300px, 88vw);
+    height: auto;
+    transform: translateX(-105%);
+    transition: transform var(--transition-base);
+    box-shadow: var(--shadow-card);
+  }
+
+  .workspace-screen--sidebar-open .workspace-sidebar {
+    transform: translateX(0);
+  }
+
+  .workspace-screen__backdrop {
+    position: fixed;
+    top: 40px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: block;
+    padding: 0;
+    background-color: rgba(32, 26, 36, 0.55);
+    border: none;
+    cursor: pointer;
+  }
+
+  .workspace-screen:not(.workspace-screen--sidebar-open) .workspace-screen__backdrop {
+    display: none;
+  }
+}
+
+
+@media (max-width: 480px) {
   .workspace-screen__body {
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-icon-rail {
+    position: fixed;
+    top: 40px;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    height: auto;
+    transform: translateX(-105%);
+    transition: transform var(--transition-base);
+  }
+
+  .workspace-screen--sidebar-open .workspace-icon-rail {
+    transform: translateX(0);
+  }
+
+  .workspace-sidebar {
+    left: 72px;
+    width: min(300px, calc(100vw - 72px));
+    transform: translateX(calc(-100% - 76px));
+  }
+
+  .workspace-screen--sidebar-open .workspace-sidebar {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-sidebar,
+  .workspace-icon-rail {
+    transition: none;
   }
 }

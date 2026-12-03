@@ -1,7 +1,3 @@
-/* ==========================================================================
-   WorkspaceSidebar: columna izquierda de la pantalla de workspace.
-   Fondo oscuro de marca, secciones de canales y miembros.
-   ========================================================================== */
 
 .workspace-sidebar {
   display: flex;
@@ -12,7 +8,6 @@
   overflow: hidden;
 }
 
-/* ---------- Header: nombre del workspace ---------- */
 
 .workspace-sidebar__header {
   flex-shrink: 0;
@@ -42,7 +37,6 @@
   background-color: var(--color-primary-hover);
 }
 
-/* Herramientas decorativas del header (engranaje y lapiz). */
 
 .workspace-sidebar__header-tools {
   display: flex;
@@ -74,7 +68,6 @@
   color: #ffffff;
 }
 
-/* El engranaje de eliminacion se distingue con un tono rojizo. */
 .workspace-sidebar__header-tools--danger {
   padding-left: 0;
 }
@@ -84,7 +77,6 @@
   color: #f1b8b4;
 }
 
-/* ---------- Buscador decorativo ---------- */
 
 .workspace-sidebar__search {
   display: flex;
@@ -122,9 +114,6 @@
   transform: rotate(180deg);
 }
 
-/* ---------- Bandeja de informacion del workspace ----------
-   Se despliega bajo el header al clickear el nombre. Muestra la
-   descripcion, que permanece oculta en el header. */
 
 .workspace-sidebar__info-panel {
   position: absolute;
@@ -152,15 +141,12 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   line-height: 1.5;
-  /* La descripcion puede llegar a 1000 caracteres: la bandeja
-     scrollea y respeta saltos de linea del texto original. */
   max-height: 40vh;
   overflow-y: auto;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-/* ---------- Footer: acceso rapido a invitar miembros ---------- */
 
 .workspace-sidebar__footer {
   flex-shrink: 0;
@@ -197,7 +183,6 @@
   flex-shrink: 0;
 }
 
-/* ---------- Zona con scroll ---------- */
 
 .workspace-sidebar__scroll {
   flex: 1;
@@ -214,10 +199,18 @@
   border-radius: var(--radius-sm);
 }
 
-/* ---------- Secciones ---------- */
 
 .workspace-sidebar__section {
   margin-top: var(--space-4);
+}
+
+.workspace-sidebar__section > .workspace-sidebar__list {
+  margin-left: var(--space-4);
+}
+
+.workspace-sidebar__section .workspace-sidebar__item,
+.workspace-sidebar__section .workspace-sidebar__member {
+  margin-left: 0;
 }
 
 .workspace-sidebar__section-header {
@@ -239,9 +232,6 @@
   border: none;
   color: rgba(255, 255, 255, 0.85);
   font-size: var(--font-size-sm);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   cursor: pointer;
   text-align: left;
   transition: color var(--transition-base);
@@ -251,12 +241,28 @@
   color: #ffffff;
 }
 
+.workspace-sidebar__section-title:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.workspace-sidebar__section-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.8;
+  transition: transform var(--transition-base);
+}
+
+.workspace-sidebar__section-chevron--open {
+  transform: rotate(180deg);
+}
+
 .workspace-sidebar__section-icon {
   flex-shrink: 0;
   font-weight: 700;
 }
 
-/* Boton "+" visible solo en hover de la fila (como en Slack). */
 .workspace-sidebar__add {
   flex-shrink: 0;
   width: 24px;
@@ -287,7 +293,6 @@
   background-color: rgba(255, 255, 255, 0.15);
 }
 
-/* ---------- Listas ---------- */
 
 .workspace-sidebar__list {
   margin: var(--space-1) 0 0;
@@ -295,14 +300,12 @@
   list-style: none;
 }
 
-/* Lista separada del bloque anterior por una linea sutil. */
 .workspace-sidebar__list--divided {
   margin-top: var(--space-2);
   padding-top: var(--space-2);
   border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-/* ---------- Filas de navegacion decorativas ---------- */
 
 .workspace-sidebar__item {
   list-style: none;
@@ -363,7 +366,6 @@
   color: #f1b8b4;
 }
 
-/* ---------- Miembros ---------- */
 
 .workspace-sidebar__member {
   display: flex;
@@ -404,15 +406,34 @@
 
 .workspace-sidebar__member-rol {
   flex-shrink: 0;
-  padding: 0 var(--space-1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-sm);
-  color: rgba(255, 255, 255, 0.75);
+  padding: 1px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(255, 255, 255, 0.14);
   font-size: 0.6875rem;
-  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
-/* ---------- Canales ---------- */
+.workspace-sidebar__member-rol--owner {
+  color: #ffffff;
+  background-color: var(--color-primary-light);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.workspace-sidebar__member-rol--admin {
+  color: #ffffff;
+  background-color: #1264a3;
+}
+
+.workspace-sidebar__member-rol--user {
+  color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
 
 .workspace-sidebar__channel-item {
   list-style: none;

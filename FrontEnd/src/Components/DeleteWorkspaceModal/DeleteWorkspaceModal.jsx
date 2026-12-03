@@ -6,8 +6,6 @@ import { deleteWorkspace } from '../../services/workspaceService'
 import './DeleteWorkspaceModal.css'
 
 
-/* Modal de confirmacion para eliminar el workspace. Solo se monta para
-   el owner; al confirmar, borra el espacio y vuelve a la pantalla home. */
 function DeleteWorkspaceModal({ onClose }) {
     const { workspace_id, workspaceResponse } = useWorkspaceContext()
     const navigate = useNavigate()
@@ -19,7 +17,6 @@ function DeleteWorkspaceModal({ onClose }) {
     const [validationError, setValidationError] = useState('')
 
     function handleClose() {
-        // Mientras se borra el workspace no dejamos cerrar el modal.
         if (loading) return
         onClose()
     }
@@ -29,8 +26,6 @@ function DeleteWorkspaceModal({ onClose }) {
         sendRequest(() => deleteWorkspace(workspace_id))
     }
 
-    // Al borrar, volvemos al home: la lista de workspaces se vuelve a
-    // pedir al montar, asi el eliminado ya no aparece.
     useEffect(
         () => {
             if (response && response.data) {

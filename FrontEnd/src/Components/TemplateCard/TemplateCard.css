@@ -1,4 +1,3 @@
-/* Tarjeta decorativa de la columna derecha */
 .template-card {
     display: flex;
     flex-direction: column;
@@ -9,7 +8,6 @@
     box-shadow: var(--shadow-card);
 }
 
-/* Icono circular violeta con un cuaderno en lineas blancas */
 .template-card__icon {
     display: inline-flex;
     align-items: center;

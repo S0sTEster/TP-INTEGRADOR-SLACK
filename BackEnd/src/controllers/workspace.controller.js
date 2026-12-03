@@ -63,7 +63,6 @@ export async function getWorkspaceById(request, response) {
             message: "Workspace obtenido correctamente",
             data: {
                 workspace_selected: request.workspace,
-                // Rol del usuario que hace la peticion en este workspace.
                 user_rol: request.membership?.rol
             }
         }
@@ -93,7 +92,6 @@ export async function updateWorkspace(request, response) {
     const { workspace_id } = request.params
     const { name, description } = request.body
 
-    // El service valida y recorta los datos, y devuelve el workspace ya actualizado.
     const workspace_updated = await update_workspace(
         workspace_id,
         { name, description }
@@ -132,13 +130,12 @@ export async function createWorkspaceInvitation(request, response) {
         throw new ServerError('Token de autenticacion invalido', 401)
     }
 
-    // El workspace y la membresia del invitador ya fueron validados
-    // por workspaceMiddleware(['owner', 'admin']).
     const invitation_created = await create_workspace_invitation(
         {
             workspace_id: request.workspace._id,
             workspace: request.workspace,
             inviter: request.user,
+            inviter_rol: request.membership?.rol,
             guest_email: request.body?.guest_email,
             rol: request.body?.rol
         }

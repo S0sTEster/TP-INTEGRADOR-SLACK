@@ -19,7 +19,6 @@ const channelMessageSchema = new mongoose.Schema(
             required: true,
             ref: USER_COLLECTION_NAME
         },
-        // Nombre denormalizado del autor para no hacer joins al listar.
         nombre_autor: {
             type: String,
             required: true
@@ -31,7 +30,6 @@ const channelMessageSchema = new mongoose.Schema(
     }
 )
 
-// Index compuesto para que listar los mensajes de un canal sea rapido.
 channelMessageSchema.index({ fk_id_canal: 1, fecha_creacion: 1 })
 
 export const CHANNEL_MESSAGE_COLLECTION_NAME = 'MensajeCanal'

@@ -5,12 +5,12 @@ import {
     createChannel,
     getChannels,
     getChannelMessages,
-    createChannelMessage
+    createChannelMessage,
+    streamChannelMessages
 } from '../controllers/channels.controller.js'
 
 const channel_router = express.Router({ mergeParams: true })
 
-// Listar canales: cualquier miembro del workspace.
 channel_router.get(
     '/',
     authMiddleware,
@@ -18,7 +18,6 @@ channel_router.get(
     getChannels
 )
 
-// Crear canal: solo owners o admins del workspace.
 channel_router.post(
     '/',
     authMiddleware,
@@ -26,7 +25,6 @@ channel_router.post(
     createChannel
 )
 
-// Leer mensajes de un canal: cualquier miembro del workspace.
 channel_router.get(
     '/:channel_id/messages',
     authMiddleware,
@@ -34,7 +32,13 @@ channel_router.get(
     getChannelMessages
 )
 
-// Enviar un mensaje a un canal: cualquier miembro del workspace.
+channel_router.get(
+    '/:channel_id/messages/stream',
+    authMiddleware,
+    workspaceMiddleware([]),
+    streamChannelMessages
+)
+
 channel_router.post(
     '/:channel_id/messages',
     authMiddleware,

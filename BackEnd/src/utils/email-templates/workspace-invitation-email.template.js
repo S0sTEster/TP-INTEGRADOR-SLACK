@@ -9,18 +9,6 @@ function escape_html(value) {
         .replaceAll("'", '&#39;')
 }
 
-/**
- * Construye el contenido del correo de invitacion a un espacio de
- * trabajo, usando la misma estetica (colores, tipografia y formas)
- * que el resto de los mails del sistema.
- *
- * @param {object} params
- * @param {string} params.guest_email Email de la persona invitada
- * @param {string} params.inviter_name Nombre de quien invita
- * @param {string} params.workspace_name Nombre del workspace
- * @param {string} params.invite_url URL del frontend con el invite_token
- * @returns {{subject: string, text: string, html: string}}
- */
 function build_workspace_invitation_email({ guest_email, inviter_name, workspace_name, invite_url }) {
     const safe_guest_email = escape_html(guest_email)
     const safe_inviter_name = escape_html(inviter_name)
@@ -68,7 +56,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
         <tr>
             <td align="center" style="padding:48px 16px;">
                 <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:560px; background-color:#ffffff; border:1px solid #e3dae6; border-radius:18px; box-shadow:0 8px 24px rgba(32,26,36,0.12);">
-                    <!-- Logo -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:44px 48px 0;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
@@ -89,7 +76,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
                             <div style="margin-top:14px; font-family:${EMAIL_FONT_STACK}; font-size:28px; font-weight:800; letter-spacing:-0.05em; line-height:1; color:#1d1c1d;">slack</div>
                         </td>
                     </tr>
-                    <!-- Titulo -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:36px 48px 0;">
                             <h1 class="email-title" style="margin:0; font-family:${EMAIL_FONT_STACK}; font-size:28px; font-weight:900; line-height:1.2; letter-spacing:-0.02em; color:#201a24;">
@@ -97,7 +83,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
                             </h1>
                         </td>
                     </tr>
-                    <!-- Subtitulo -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:14px 48px 0;">
                             <p style="margin:0; font-family:${EMAIL_FONT_STACK}; font-size:16px; line-height:1.55; color:#6e6574;">
@@ -105,10 +90,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
                             </p>
                         </td>
                     </tr>
-                    <!-- Boton principal.
-                         Sin comentarios condicionales MSO/VML: los Outlook
-                         modernos los interpretan mal y prefijan el link con
-                         su URI interna (render://init-bundle/). -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:32px 48px 0;">
                             <a class="email-btn" href="${invite_url}" target="_blank" style="display:inline-block; padding:14px 36px; background-color:#481a54; color:#ffffff; font-family:${EMAIL_FONT_STACK}; font-size:16px; font-weight:700; line-height:1; text-decoration:none; border-radius:8px; box-shadow:0 10px 20px rgba(72,26,84,0.25);">
@@ -116,9 +97,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
                             </a>
                         </td>
                     </tr>
-                    <!-- Enlace alternativo como texto plano copiable: si el
-                         cliente de mail rompe el link, el usuario siempre
-                         puede copiar y pegar la URL. -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:20px 48px 0;">
                             <p style="margin:0; font-family:${EMAIL_FONT_STACK}; font-size:13px; line-height:1.5; color:#6e6574;">
@@ -129,7 +107,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
                             </p>
                         </td>
                     </tr>
-                    <!-- Aviso de validez -->
                     <tr>
                         <td class="email-pad" style="padding:36px 48px 44px;">
                             <div style="height:1px; line-height:1px; font-size:0; background-color:#e3dae6;">&nbsp;</div>
@@ -145,7 +122,6 @@ function build_workspace_invitation_email({ guest_email, inviter_name, workspace
                         </td>
                     </tr>
                 </table>
-                <!-- Pie (mini logo + mensaje automatico) -->
                 <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:560px;">
                     <tr>
                         <td align="center" style="padding:28px 16px 0;">

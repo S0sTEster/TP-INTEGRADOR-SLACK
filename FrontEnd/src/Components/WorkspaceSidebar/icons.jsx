@@ -1,4 +1,3 @@
-/* Iconos decorativos del sidebar (estilo feather, currentColor). */
 
 function SidebarIcon({ children, size = 16, ...rest }) {
     return (

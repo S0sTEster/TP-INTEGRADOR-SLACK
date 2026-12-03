@@ -14,7 +14,6 @@ import {
 import './WorkspaceIconRail.css'
 
 
-/* Items decorativos del rail, en el mismo orden que la referencia. */
 const RAIL_ITEMS = [
     { id: 'slackbot', label: 'Slackbot', Icon: BotIcon },
     { id: 'inicio', label: 'Inicio', Icon: HomeIcon },
@@ -25,15 +24,12 @@ const RAIL_ITEMS = [
 ]
 
 
-/* Rail vertical de iconos a la izquierda del sidebar, como en Slack.
-   Es puramente decorativo: ningun item tiene comportamiento real. */
 export default function WorkspaceIconRail() {
     const { workspaceResponse } = useWorkspaceContext()
 
     const workspace_name = workspaceResponse?.data?.workspace_selected?.name || ''
     const workspace_initial = workspace_name.charAt(0).toUpperCase() || 'W'
 
-    // Inicial del usuario actual para el avatar de presencia (color de miembro).
     const current_user_name = get_current_user_name()
     const current_user_initial = current_user_name.charAt(0).toUpperCase()
 

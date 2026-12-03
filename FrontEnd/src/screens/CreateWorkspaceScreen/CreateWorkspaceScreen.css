@@ -1,6 +1,3 @@
-/* ==========================================================================
-   CreateWorkspaceScreen (reutiliza los estilos de RegisterScreen)
-   ========================================================================== */
 
 .create-workspace-screen {
   min-height: 100vh;
@@ -27,7 +24,6 @@
   }
 }
 
-/* Logo y encabezado ------------------------------------------------------- */
 
 .create-workspace-logo {
   display: flex;
@@ -72,7 +68,6 @@
   color: var(--color-text-muted);
 }
 
-/* Formulario -------------------------------------------------------------- */
 
 .create-workspace-form {
   display: flex;
@@ -82,15 +77,12 @@
   margin: 0 auto;
 }
 
-/* El wrapper ocupa el 60% en computadoras; los campos mantienen el ancho de
-   antes (max 400px), centrados dentro del wrapper */
 .create-workspace-form > * {
   width: 100%;
   max-width: 400px;
   margin-inline: auto;
 }
 
-/* En pantallas chicas el formulario ocupa todo el ancho disponible */
 @media (max-width: 750px) {
   .create-workspace-form {
     width: 100%;
@@ -141,7 +133,6 @@
   color: #8f8f8f;
 }
 
-/* Mensajes ---------------------------------------------------------------- */
 
 .form-message {
   padding: 10px 12px;
@@ -159,7 +150,6 @@
   background-color: var(--color-success-bg);
 }
 
-/* Botón ------------------------------------------------------------------- */
 
 .create-workspace-button {
   display: inline-flex;
@@ -216,7 +206,6 @@
   }
 }
 
-/* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 480px) {
   .create-workspace-screen {
@@ -272,7 +261,6 @@
   }
 }
 
-/* Pantallas bajas: permitir scroll sin recortar el contenido */
 @media (max-height: 640px) {
   .create-workspace-screen {
     padding-top: var(--space-5);
@@ -287,7 +275,6 @@
   }
 }
 
-/* Accesibilidad ----------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .create-workspace-card {

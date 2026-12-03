@@ -6,7 +6,6 @@ import './JoinWorkspaceScreen.css'
 
 const REDIRECT_DELAY_MS = 2500
 
-// Guarda el enlace de invitacion mientras la persona inicia sesion.
 const PENDING_INVITE_KEY = 'pending_invite_token'
 const REDIRECT_AFTER_LOGIN_KEY = 'redirect_after_login'
 
@@ -19,8 +18,6 @@ function JoinWorkspaceScreen() {
 
   const isLoggedIn = Boolean(localStorage.getItem('auth_token'))
 
-  // Si no hay sesion, guardamos el token de la invitacion y mandamos a
-  // login. LoginScreen respeta redirect_after_login y vuelve aca.
   useEffect(() => {
     if (!inviteToken || isLoggedIn) {
       return
@@ -31,7 +28,6 @@ function JoinWorkspaceScreen() {
     navigate('/login', { replace: true })
   }, [inviteToken, isLoggedIn, navigate])
 
-  // Vuelve de login: recupera el token pendiente y acepta la invitacion.
   useEffect(() => {
     if (requestSent.current) {
       return
@@ -55,7 +51,6 @@ function JoinWorkspaceScreen() {
     }
   }, [inviteToken, isLoggedIn, sendRequest])
 
-  // Al aceptar la invitacion, redirigimos al workspace al que se unio.
   useEffect(() => {
     if (!response) {
       return

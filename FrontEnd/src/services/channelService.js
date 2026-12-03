@@ -91,3 +91,30 @@ export async function sendChannelMessage(workspace_id, channel_id, contenido) {
 
     return response_body
 }
+
+export function subscribeToChannelMessages(workspace_id, channel_id, { onMessage, onError }) {
+    const auth_token = localStorage.getItem('auth_token')
+
+    const stream_url =
+        API_URL + '/api/workspaces/' + workspace_id + '/channels/' + channel_id + '/messages/stream'
+        + '?auth_token=' + encodeURIComponent(auth_token)
+
+    const event_source = new EventSource(stream_url)
+
+    event_source.onmessage = (event) => {
+        try {
+            onMessage(JSON.parse(event.data))
+        }
+        catch (error) {
+            console.error('[SSE]: mensaje con formato invalido', error)
+        }
+    }
+
+    event_source.onerror = () => {
+        if (event_source.readyState === EventSource.CLOSED) {
+            onError('Se perdio la conexion en vivo del canal')
+        }
+    }
+
+    return () => event_source.close()
+}

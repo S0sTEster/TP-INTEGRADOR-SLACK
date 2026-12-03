@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { WorkspaceProvider } from "../../contexts/WorkspaceContext"
 import useWorkspaceContext from "../../contexts/useWorkspaceContext"
 import WorkspaceTopBar from "../../Components/WorkspaceTopBar/WorkspaceTopBar"
@@ -13,6 +14,8 @@ const WorkspaceScreen = () => {
         membersLoading
     } = useWorkspaceContext()
 
+    const [sidebarOpen, setSidebarOpen] = useState(false)
+
     console.log('[WorkspaceScreen] Workspace:', {
         workspace_id,
         loading: workspaceLoading
@@ -24,15 +27,25 @@ const WorkspaceScreen = () => {
     })
 
     return (
-        <div className='workspace-screen'>
-            <WorkspaceTopBar />
+        <div
+            className={`workspace-screen${sidebarOpen ? ' workspace-screen--sidebar-open' : ''}`}
+        >
+            <WorkspaceTopBar onToggleSidebar={() => setSidebarOpen(prev => !prev)} />
             <div className='workspace-screen__body'>
                 <WorkspaceIconRail />
-                <WorkspaceSidebar />
+                <WorkspaceSidebar onChannelSelected={() => setSidebarOpen(false)} />
                 <main className='workspace-screen__main'>
                     <ChannelChat />
                 </main>
             </div>
+
+            <button
+                type='button'
+                className='workspace-screen__backdrop'
+                aria-label='Cerrar barra lateral'
+                tabIndex={-1}
+                onClick={() => setSidebarOpen(false)}
+            />
         </div>
     )
 }
