@@ -1,4 +1,3 @@
-import useWorkspaceContext from '../../contexts/useWorkspaceContext'
 import './WorkspaceTopBar.css'
 
 
@@ -104,11 +103,7 @@ function MenuIcon() {
 }
 
 
-export default function WorkspaceTopBar({ onToggleSidebar }) {
-    const { workspaceResponse } = useWorkspaceContext()
-
-    const workspace_name = workspaceResponse?.data?.workspace_selected?.name || ''
-
+export default function WorkspaceTopBar({ workspace_name = '', onToggleSidebar }) {
     return (
         <header className='workspace-topbar'>
             <button

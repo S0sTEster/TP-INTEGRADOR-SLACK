@@ -1,6 +1,4 @@
-import useWorkspaceContext from '../../contexts/useWorkspaceContext'
 import { get_member_color } from '../../utils/memberColor.util'
-import { get_current_user_name } from '../../utils/currentUser.util'
 import {
     BotIcon,
     HomeIcon,
@@ -24,13 +22,8 @@ const RAIL_ITEMS = [
 ]
 
 
-export default function WorkspaceIconRail() {
-    const { workspaceResponse } = useWorkspaceContext()
-
-    const workspace_name = workspaceResponse?.data?.workspace_selected?.name || ''
+export default function WorkspaceIconRail({ workspace_name = '', current_user_name = '' }) {
     const workspace_initial = workspace_name.charAt(0).toUpperCase() || 'W'
-
-    const current_user_name = get_current_user_name()
     const current_user_initial = current_user_name.charAt(0).toUpperCase()
 
     return (
