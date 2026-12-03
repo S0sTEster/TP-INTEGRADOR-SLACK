@@ -36,6 +36,14 @@ class ChannelRepository {
         const result = await Channel.find({ fk_id_espacio_trabajo: workspace_id })
         return result
     }
+
+    // Elimina todos los canales de un workspace (usado al borrarlo).
+    async deleteAllByWorkspaceId(workspace_id) {
+        const result = await Channel.deleteMany(
+            { fk_id_espacio_trabajo: workspace_id }
+        )
+        return result
+    }
 }
 const channel_repository = new ChannelRepository()
 export default channel_repository

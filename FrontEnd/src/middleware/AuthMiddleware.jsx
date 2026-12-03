@@ -7,7 +7,7 @@ export default function authMiddleware() {
         return <Outlet />
     }
     else {
-        return <Navigate to={'/login'} />
+        return <Navigate to={'/welcome'} />
     }
 
 }

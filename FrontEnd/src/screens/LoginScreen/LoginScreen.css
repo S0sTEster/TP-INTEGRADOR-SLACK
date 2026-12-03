@@ -181,6 +181,29 @@
   color: var(--color-text-muted);
 }
 
+.login-register {
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.login-register a {
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.login-register a:hover {
+  text-decoration: underline;
+}
+
+.login-register a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--shadow-focus);
+}
+
 .login-forgot {
   margin-top: 0;
   font-size: var(--font-size-sm);

@@ -126,6 +126,9 @@ function LoginScreen() {
           >
             {loading ? 'Cargando...' : 'Iniciar sesión'}
           </button>
+          <p className='login-register'>
+            ¿No tenés una cuenta? <Link to='/register'>Registrate</Link>
+          </p>
           <p className='login-forgot'>
             <Link to='/forgot-password'>¿Olvidaste tu contraseña?</Link>
           </p>

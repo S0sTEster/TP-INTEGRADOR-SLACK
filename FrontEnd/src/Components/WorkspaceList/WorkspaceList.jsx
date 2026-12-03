@@ -12,9 +12,6 @@ const MEMBER_COLORS = [
     '#1264a3'
 ]
 
-// Cantidad maxima de recuadros de miembros visibles por fila.
-const MAX_VISIBLE_MEMBERS = 4
-
 
 function get_member_color(member_name) {
     let hash = 0
@@ -32,7 +29,7 @@ function MemberInitial({ member_name }) {
             style={{ backgroundColor: get_member_color(member_name) }}
             title={member_name}
         >
-            {member_name.charAt(0).toUpperCase()}
+            {(member_name.charAt(0) || '?').toUpperCase()}
         </span>
     )
 }
@@ -56,7 +53,8 @@ function WorkspaceAvatar() {
 
 function WorkspaceRow({ workspace }) {
     const members = workspace.members || []
-    const visible_members = members.slice(0, MAX_VISIBLE_MEMBERS)
+    // En la referencia solo se muestra el avatar del primer miembro.
+    const first_member = members[0]
     const member_count = members.length
 
     return (
@@ -68,12 +66,11 @@ function WorkspaceRow({ workspace }) {
                 <h3 className='workspace-row__name'>{workspace.name}</h3>
                 <div className='workspace-row__meta'>
                     <div className='workspace-row__members'>
-                        {visible_members.map((member) => (
-                            <MemberInitial
-                                key={member.member_id}
-                                member_name={member.member_name}
-                            />
-                        ))}
+                        {first_member ? (
+                            <MemberInitial member_name={first_member.member_name} />
+                        ) : (
+                            <span className='workspace-row__member workspace-row__member--empty' aria-hidden='true' />
+                        )}
                     </div>
                     <span className='workspace-row__count'>
                         {member_count === 1 ? '1 miembro' : `${member_count} miembros`}

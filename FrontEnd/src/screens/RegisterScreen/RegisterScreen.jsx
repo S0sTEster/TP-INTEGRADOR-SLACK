@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import useForm from '../../hooks/useForm'
 import useRequest from '../../hooks/useRequest'
 import { register } from '../../services/authService'
@@ -25,6 +26,13 @@ function RegisterScreen() {
       setValidationError('Completá todos los campos para poder registrarte.')
       return
     }
+    setValidationError('')
+
+    if (formState.password.length < 8) {
+      setValidationError('La contraseña debe tener al menos 8 caracteres.')
+      return
+    }
+
     setValidationError('')
     sendRequest(
       () => register(formState.name, formState.email, formState.password)
@@ -100,6 +108,7 @@ function RegisterScreen() {
               placeholder='Contraseña'
               autoComplete='new-password'
               required
+              minLength={8}
               value={formState.password}
               onChange={handleInputChange}
             />
@@ -121,6 +130,9 @@ function RegisterScreen() {
           >
             {loading ? 'Cargando...' : 'Continuar'}
           </button>
+          <p className='register-login'>
+            ¿Ya tenés una cuenta? <Link to='/login'>Iniciar sesión</Link>
+          </p>
           {
             response
             &&

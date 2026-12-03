@@ -1,13 +1,19 @@
 /* ==========================================================================
-   WorkspaceScreen: layout de dos columnas.
-   Sidebar a la izquierda + area principal vacia.
+   WorkspaceScreen: barra superior + rail de iconos + sidebar + chat.
    ========================================================================== */
 
 .workspace-screen {
-  display: grid;
-  grid-template-columns: 260px 1fr;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   overflow: hidden;
+}
+
+.workspace-screen__body {
+  display: grid;
+  grid-template-columns: 72px 260px 1fr;
+  flex: 1;
+  min-height: 0;
 }
 
 .workspace-screen__main {
@@ -18,7 +24,12 @@
 }
 
 @media (max-width: 720px) {
-  .workspace-screen {
+  .workspace-topbar,
+  .workspace-icon-rail {
+    display: none;
+  }
+
+  .workspace-screen__body {
     grid-template-columns: 220px 1fr;
   }
 }

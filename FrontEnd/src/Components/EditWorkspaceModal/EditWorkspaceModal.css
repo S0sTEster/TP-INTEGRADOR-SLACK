@@ -1,0 +1,181 @@
+/* ==========================================================================
+   EditWorkspaceModal: dialogo para editar el nombre y la descripcion del
+   workspace desde el sidebar. Mismo look & feel que CreateChannelModal.
+   ========================================================================== */
+
+.edit-workspace-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: rgba(32, 26, 36, 0.6);
+  animation: edit-workspace-overlay-in 160ms ease both;
+}
+
+@keyframes edit-workspace-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.edit-workspace-modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: var(--space-5);
+  /* El modal vive dentro del sidebar (fondo oscuro, texto blanco);
+     recuperamos el texto oscuro para que no quede blanco sobre blanco. */
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 48px rgba(32, 26, 36, 0.35);
+  animation: edit-workspace-card-in 200ms ease both;
+}
+
+@keyframes edit-workspace-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.edit-workspace-modal__header {
+  margin-bottom: var(--space-5);
+}
+
+.edit-workspace-modal__title {
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.edit-workspace-modal__subtitle {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.edit-workspace-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.edit-workspace-modal__close:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.edit-workspace-modal__close:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* ---------- Formulario ---------- */
+
+.edit-workspace-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-workspace-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.edit-workspace-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.edit-workspace-button:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.edit-workspace-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.edit-workspace-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.edit-workspace-button--loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: edit-workspace-spin 700ms linear infinite;
+}
+
+@keyframes edit-workspace-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Accesibilidad ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-workspace-modal__overlay,
+  .edit-workspace-modal {
+    animation: none;
+  }
+
+  .edit-workspace-button {
+    transition: none;
+  }
+
+  .edit-workspace-button--loading::after {
+    animation-duration: 1.4s;
+  }
+}

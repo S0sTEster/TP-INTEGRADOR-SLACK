@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { get_member_color } from '../../utils/memberColor.util'
 import { ChevronDownIcon } from './icons'
 
@@ -84,7 +84,20 @@ function MessageRow({ message }) {
 
 
 // Encabezado de bienvenida del canal, con tarjetas decorativas como en Slack.
+// Cada tarjeta se puede cerrar con la X de su esquina superior izquierda.
 function WelcomeHeader({ channel }) {
+    // Tarjetas cerradas por el usuario: dejan de mostrarse.
+    const [hidden_cards, set_hidden_cards] = useState({})
+
+    function close_card(card_id) {
+        set_hidden_cards(
+            (previous_state) => ({ ...previous_state, [card_id]: true })
+        )
+    }
+
+    const show_gif_card = !hidden_cards.gif
+    const show_invite_card = !hidden_cards.invite
+
     return (
         <div className='channel-chat__welcome'>
             <h3 className='channel-chat__welcome-title'>
@@ -98,8 +111,21 @@ function WelcomeHeader({ channel }) {
                 || 'Este canal es para todo el equipo. Conoce mejor a tus compañeros y compartí lo que quieras.'}
             </p>
 
+            {(show_gif_card || show_invite_card)
+            &&
             <div className='channel-chat__welcome-cards'>
+                {show_gif_card
+                &&
                 <div className='channel-chat__card channel-chat__card--gif'>
+                    <button
+                        className='channel-chat__card-close'
+                        type='button'
+                        title='Cerrar'
+                        aria-label='Cerrar tarjeta'
+                        onClick={() => close_card('gif')}
+                    >
+                        ×
+                    </button>
                     <span className='channel-chat__card-title'>
                         Enviar un GIF
                     </span>
@@ -118,9 +144,20 @@ function WelcomeHeader({ channel }) {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>}
 
+                {show_invite_card
+                &&
                 <div className='channel-chat__card channel-chat__card--invite'>
+                    <button
+                        className='channel-chat__card-close'
+                        type='button'
+                        title='Cerrar'
+                        aria-label='Cerrar tarjeta'
+                        onClick={() => close_card('invite')}
+                    >
+                        ×
+                    </button>
                     <span className='channel-chat__card-title'>
                         Invitar a compañeros de equipo
                     </span>
@@ -135,8 +172,8 @@ function WelcomeHeader({ channel }) {
                             👩🏻‍🦰
                         </span>
                     </div>
-                </div>
-            </div>
+                </div>}
+            </div>}
         </div>
     )
 }

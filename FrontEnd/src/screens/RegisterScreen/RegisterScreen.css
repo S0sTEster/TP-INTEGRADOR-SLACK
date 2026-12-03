@@ -190,6 +190,25 @@
   }
 }
 
+/* Link a login -------------------------------------------------------------- */
+
+.register-login {
+  margin-top: var(--space-4);
+  font-size: 0.9375rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.register-login a {
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.register-login a:hover {
+  text-decoration: underline;
+}
+
 /* Responsive -------------------------------------------------------------- */
 
 @media (max-width: 480px) {

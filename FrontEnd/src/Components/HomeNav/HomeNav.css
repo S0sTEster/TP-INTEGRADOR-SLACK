@@ -1,0 +1,103 @@
+/* Barra superior decorativa de la homescreen (mismo violeta que el hero) */
+.home-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-3) var(--space-5);
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.home-nav__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.home-nav__mark {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.home-nav__brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+/* Menu estatico, sin navegacion real */
+.home-nav__menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-left: var(--space-5);
+}
+
+.home-nav__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: #ffffff;
+    cursor: default;
+}
+
+.home-nav__caret {
+    width: 10px;
+    height: 10px;
+    opacity: 0.8;
+}
+
+.home-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+}
+
+.home-nav__btn {
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    background: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.home-nav__btn--solid {
+    border-color: #ffffff;
+    background-color: #ffffff;
+    color: var(--color-primary);
+}
+
+@media (max-width: 960px) {
+    .home-nav__menu {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-nav {
+        flex-wrap: wrap;
+        gap: var(--space-3);
+    }
+
+    .home-nav__btn:first-child {
+        display: none;
+    }
+
+    .home-nav__btn {
+        padding: 6px 12px;
+        font-size: 0.6875rem;
+    }
+}

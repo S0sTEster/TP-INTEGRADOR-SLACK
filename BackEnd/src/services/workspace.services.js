@@ -2,6 +2,8 @@ import ENVIRONMENT from "../config/environment.config.js"
 import mailer_transporter from "../config/mailer.config.js"
 import workspace_repository from "../repositories/workspace.repository.js"
 import member_repository from "../repositories/member.repository.js"
+import channel_repository from "../repositories/channel.repository.js"
+import channel_message_repository from "../repositories/channelMessage.repository.js"
 import user_repository from "../repositories/user.repository.js"
 import ServerError from "../utils/error.util.js"
 import { build_workspace_invitation_email } from "../utils/email-templates/workspace-invitation-email.template.js"
@@ -143,34 +145,56 @@ export async function get_workspace_members(workspace_id) {
 }
 
 /**
- * Actualiza un workspace. Valida los nuevos datos si vienen.
+ * Actualiza un workspace (nombre y/o descripcion) y devuelve el documento
+ * ya actualizado. Valida y recorta los datos antes de guardar.
  *
  * @param {string} workspace_id
  * @param {object} update_data
- * @param {string} [update_data.name]
+ * @param {string} update_data.name
  * @param {string} [update_data.description]
- * @returns {Promise<void>}
+ * @returns {Promise<object>} Workspace actualizado
  * @throws {ServerError}
  */
 export async function update_workspace(workspace_id, update_data) {
     const { name, description } = update_data
 
-    if (name !== undefined || description !== undefined) {
-        validate_workspace_data(name, description)
+    validate_workspace_data(name, description)
+
+    const trimmed_update = { name: name.trim() }
+
+    if (description !== undefined && description !== null) {
+        trimmed_update.description = description.trim()
     }
 
-    await workspace_repository.updateById(workspace_id, update_data)
+    const workspace_updated = await workspace_repository.updateById(
+        workspace_id,
+        trimmed_update
+    )
+
+    return workspace_updated
 }
 
 /**
- * Elimina un workspace junto con todas sus membresias.
+ * Elimina un workspace y todo su contenido: los mensajes de sus canales,
+ * los canales y las membresias de sus miembros.
  *
  * @param {string} workspace_id
  * @returns {Promise<void>}
  */
 export async function delete_workspace(workspace_id) {
-    await workspace_repository.deleteById(workspace_id)
+    // Primero juntamos los canales: necesitamos sus ids para borrar
+    // los mensajes que cuelgan de ellos.
+    const workspace_channels = await channel_repository
+        .getAllChannelsByWorkpaceId(workspace_id)
+    const channel_ids = workspace_channels.map((channel) => channel._id)
+
+    if (channel_ids.length > 0) {
+        await channel_message_repository.deleteAllByChannelIds(channel_ids)
+    }
+
+    await channel_repository.deleteAllByWorkspaceId(workspace_id)
     await member_repository.deleteAllMembershipsByWorkspaceId(workspace_id)
+    await workspace_repository.deleteById(workspace_id)
 }
 
 /**

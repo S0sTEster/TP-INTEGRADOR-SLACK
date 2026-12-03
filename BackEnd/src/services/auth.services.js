@@ -125,6 +125,10 @@ export async function register_user({ username, email, password }) {
         )
     }
 
+    if (password.length < 8) {
+        throw new ServerError('La contraseña debe tener al menos 8 caracteres', 400)
+    }
+
     if (!EMAIL_REGEX.test(email)) {
         throw new ServerError(
             "Email is incorrect",

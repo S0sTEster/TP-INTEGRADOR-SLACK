@@ -1,8 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useWorkspaceContext from '../../contexts/useWorkspaceContext'
 import CreateChannelModal from '../CreateChannelModal/CreateChannelModal'
+import DeleteWorkspaceModal from '../DeleteWorkspaceModal/DeleteWorkspaceModal'
+import EditWorkspaceModal from '../EditWorkspaceModal/EditWorkspaceModal'
 import InviteMemberModal from '../InviteMemberModal/InviteMemberModal'
 import { get_member_color } from '../../utils/memberColor.util'
+import {
+    GearIcon,
+    PencilIcon,
+    SearchIcon,
+    HeadphonesIcon,
+    ListIcon,
+    GridIcon,
+    StarIcon,
+    UserPlusIcon
+} from './icons'
 import './WorkspaceSidebar.css'
 
 
@@ -43,7 +55,10 @@ function SectionHeader({ title, icon, addLabel, onAdd }) {
                 </span>
                 {title}
             </button>
-            {/* Si recibe onAdd abre el dialogo de creacion; si no, queda visual. */}
+            {/* Si recibe onAdd abre el dialogo de creacion; si no, no se muestra.
+                Asi los miembros no ven funciones de agregado que no pueden usar. */}
+            {onAdd
+            &&
             <button
                 className='workspace-sidebar__add'
                 type='button'
@@ -52,7 +67,7 @@ function SectionHeader({ title, icon, addLabel, onAdd }) {
                 onClick={onAdd}
             >
                 +
-            </button>
+            </button>}
         </div>
     )
 }
@@ -81,6 +96,30 @@ function ChannelRow({ channel, is_selected, onSelect }) {
 }
 
 
+/* Fila de navegacion decorativa (Junta, Sintesis, Favoritos, etc). */
+function SidebarLinkRow({ icon, label, onClick, disabled }) {
+    return (
+        <li className='workspace-sidebar__item'>
+            <button
+                className='workspace-sidebar__link'
+                type='button'
+                title={label}
+                onClick={onClick}
+                disabled={disabled}
+                tabIndex={onClick ? undefined : -1}
+            >
+                <span className='workspace-sidebar__link-icon' aria-hidden='true'>
+                    {icon}
+                </span>
+                <span className='workspace-sidebar__link-label'>
+                    {label}
+                </span>
+            </button>
+        </li>
+    )
+}
+
+
 export default function WorkspaceSidebar() {
     const {
         workspaceResponse,
@@ -97,8 +136,16 @@ export default function WorkspaceSidebar() {
 
     const [showCreateChannelModal, setShowCreateChannelModal] = useState(false)
     const [showInviteMemberModal, setShowInviteMemberModal] = useState(false)
+    const [showEditWorkspaceModal, setShowEditWorkspaceModal] = useState(false)
+    const [showDeleteWorkspaceModal, setShowDeleteWorkspaceModal] = useState(false)
+
+    // Bandeja de informacion del workspace (nombre + descripcion),
+    // desplegable desde el header. Oculta por defecto.
+    const [showWorkspaceInfo, setShowWorkspaceInfo] = useState(false)
+    const workspaceInfoRef = useRef(null)
 
     const workspace = workspaceResponse?.data?.workspace_selected
+    const workspace_description = workspace?.description?.trim()
     const members = membersResponse?.data?.members || []
     const channels = channelsResponse?.data?.channels || []
 
@@ -107,6 +154,12 @@ export default function WorkspaceSidebar() {
 
     // Solo owners o admins pueden invitar a nuevas personas.
     const canInviteMembers = userRol === 'owner' || userRol === 'admin'
+
+    // Solo owners o admins pueden editar el workspace (nombre/descripcion).
+    const canEditWorkspace = userRol === 'owner' || userRol === 'admin'
+
+    // Solo el owner puede eliminar el workspace.
+    const canDeleteWorkspace = userRol === 'owner'
 
     function handleOpenCreateChannelModal() {
         setShowCreateChannelModal(true)
@@ -124,29 +177,154 @@ export default function WorkspaceSidebar() {
         setShowInviteMemberModal(false)
     }
 
+    function handleOpenEditWorkspaceModal() {
+        setShowWorkspaceInfo(false)
+        setShowEditWorkspaceModal(true)
+    }
+
+    function handleCloseEditWorkspaceModal() {
+        setShowEditWorkspaceModal(false)
+    }
+
+    function handleOpenDeleteWorkspaceModal() {
+        setShowWorkspaceInfo(false)
+        setShowDeleteWorkspaceModal(true)
+    }
+
+    function handleCloseDeleteWorkspaceModal() {
+        setShowDeleteWorkspaceModal(false)
+    }
+
+    function handleToggleWorkspaceInfo() {
+        setShowWorkspaceInfo((prev) => !prev)
+    }
+
+    // Cierra la bandeja al hacer clic fuera del header del workspace.
+    useEffect(
+        () => {
+            if (!showWorkspaceInfo) {
+                return
+            }
+
+            function handleMouseDown(event) {
+                if (workspaceInfoRef.current && !workspaceInfoRef.current.contains(event.target)) {
+                    setShowWorkspaceInfo(false)
+                }
+            }
+
+            document.addEventListener('mousedown', handleMouseDown)
+            return () => document.removeEventListener('mousedown', handleMouseDown)
+        },
+        [showWorkspaceInfo]
+    )
+
     return (
         <aside className='workspace-sidebar'>
-            <header className='workspace-sidebar__header'>
-                <button className='workspace-sidebar__workspace' type='button'>
-                    <span className='workspace-sidebar__workspace-name'>
-                        {workspace?.name || 'Espacio de trabajo'}
-                    </span>
-                    <svg
-                        className='workspace-sidebar__chevron'
-                        viewBox='0 0 24 24'
-                        fill='none'
-                        stroke='currentColor'
-                        strokeWidth='2'
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        aria-hidden='true'
+            <header className='workspace-sidebar__header' ref={workspaceInfoRef}>
+                <div className='workspace-sidebar__header-row'>
+                    <button
+                        className='workspace-sidebar__workspace'
+                        type='button'
+                        onClick={handleToggleWorkspaceInfo}
+                        aria-expanded={showWorkspaceInfo}
                     >
-                        <path d='M6 9l6 6 6-6' />
-                    </svg>
-                </button>
+                        <span className='workspace-sidebar__workspace-name'>
+                            {workspace?.name || 'Espacio de trabajo'}
+                        </span>
+                        <svg
+                            className={
+                                'workspace-sidebar__chevron'
+                                + (showWorkspaceInfo ? ' workspace-sidebar__chevron--open' : '')
+                            }
+                            viewBox='0 0 24 24'
+                            fill='none'
+                            stroke='currentColor'
+                            strokeWidth='2'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                            aria-hidden='true'
+                        >
+                            <path d='M6 9l6 6 6-6' />
+                        </svg>
+                    </button>
+
+                    {/* Lapiz: editar el nombre (owner o admin). Engranaje:
+                        eliminar el workspace (solo owner). Para un miembro
+                        ninguno de los dos se renderiza. */}
+                    {canEditWorkspace
+                    &&
+                    <div className='workspace-sidebar__header-tools'>
+                        <button
+                            className='workspace-sidebar__tool'
+                            type='button'
+                            title='Editar el nombre del espacio'
+                            aria-label='Editar el nombre del espacio'
+                            onClick={handleOpenEditWorkspaceModal}
+                        >
+                            <PencilIcon />
+                        </button>
+                    </div>}
+
+                    {canDeleteWorkspace
+                    &&
+                    <div className='workspace-sidebar__header-tools workspace-sidebar__header-tools--danger'>
+                        <button
+                            className='workspace-sidebar__tool'
+                            type='button'
+                            title='Eliminar el espacio de trabajo'
+                            aria-label='Eliminar el espacio de trabajo'
+                            onClick={handleOpenDeleteWorkspaceModal}
+                        >
+                            <GearIcon />
+                        </button>
+                    </div>}
+                </div>
+
+                {/* Bandeja desplegable: aca se ve la descripcion del workspace,
+                    que permanece oculta en el header. */}
+                {showWorkspaceInfo
+                    && <div
+                        className='workspace-sidebar__info-panel'
+                        role='dialog'
+                        aria-label='Información del espacio de trabajo'
+                    >
+                        <span className='workspace-sidebar__info-name'>
+                            {workspace?.name || 'Espacio de trabajo'}
+                        </span>
+                        <p className='workspace-sidebar__info-description'>
+                            {workspace_description || 'Este espacio de trabajo no tiene descripción.'}
+                        </p>
+                    </div>}
             </header>
 
+            <div className='workspace-sidebar__search' aria-hidden='true'>
+                <SearchIcon />
+                <span>Buscar una conversación…</span>
+            </div>
+
             <div className='workspace-sidebar__scroll'>
+                <ul className='workspace-sidebar__list'>
+                    <SidebarLinkRow
+                        icon={<HeadphonesIcon />}
+                        label='Junta'
+                    />
+                    <SidebarLinkRow
+                        icon={<ListIcon />}
+                        label='Síntesis'
+                    />
+                    <SidebarLinkRow
+                        icon={<GridIcon />}
+                        label='Directorios'
+                    />
+                </ul>
+
+                <ul className='workspace-sidebar__list workspace-sidebar__list--divided'>
+                    <SidebarLinkRow
+                        icon={<StarIcon />}
+                        label='Favoritos'
+                    />
+                </ul>
+
                 <section className='workspace-sidebar__section'>
                     <SectionHeader
                         title='Canales'
@@ -181,6 +359,19 @@ export default function WorkspaceSidebar() {
                                 onSelect={setSelectedChannelId}
                             />
                         ))}
+
+                        {!channelsLoading && !channelsError
+                        &&
+                        <SidebarLinkRow
+                            icon='+'
+                            label='Agregar canales'
+                            onClick={
+                                canCreateChannels
+                                    ? handleOpenCreateChannelModal
+                                    : undefined
+                            }
+                            disabled={!canCreateChannels}
+                        />}
                     </ul>
                 </section>
 
@@ -214,6 +405,21 @@ export default function WorkspaceSidebar() {
                 </section>
             </div>
 
+            {/* Footer con el acceso rapido a invitar miembros (solo admin/owner). */}
+            {canInviteMembers
+            &&
+            <footer className='workspace-sidebar__footer'>
+                <button
+                    className='workspace-sidebar__invite'
+                    type='button'
+                    title='Invitar al espacio de trabajo'
+                    onClick={handleOpenInviteMemberModal}
+                >
+                    <UserPlusIcon />
+                    <span>Invitar a miembros</span>
+                </button>
+            </footer>}
+
             {showCreateChannelModal
             &&
             <CreateChannelModal onClose={handleCloseCreateChannelModal} />}
@@ -221,6 +427,14 @@ export default function WorkspaceSidebar() {
             {showInviteMemberModal
             &&
             <InviteMemberModal onClose={handleCloseInviteMemberModal} />}
+
+            {showEditWorkspaceModal
+            &&
+            <EditWorkspaceModal onClose={handleCloseEditWorkspaceModal} />}
+
+            {showDeleteWorkspaceModal
+            &&
+            <DeleteWorkspaceModal onClose={handleCloseDeleteWorkspaceModal} />}
         </aside>
     )
 }

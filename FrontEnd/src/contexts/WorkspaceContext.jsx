@@ -76,6 +76,17 @@ const WorkspaceProvider = ({ children }) => {
         [workspace_id, sendChannelsRequest]
     )
 
+    // Vuelve a pedir el workspace (por ejemplo, despues de editarlo),
+    // para que sidebar y topbar muestren el nombre/descripcion al dia.
+    const refreshWorkspace = useCallback(
+        () => {
+            sendWorkspaceRequest(
+                () => getWorkspaceById(workspace_id)
+            )
+        },
+        [workspace_id, sendWorkspaceRequest]
+    )
+
     // Rol del usuario que esta viendo este workspace (lo manda getWorkspaceById).
     const userRol = workspaceResponse?.data?.user_rol
 
@@ -94,6 +105,7 @@ const WorkspaceProvider = ({ children }) => {
         channelsError,
         channelsLoading,
         refreshChannels,
+        refreshWorkspace,
         userRol,
         selected_channel_id,
         setSelectedChannelId

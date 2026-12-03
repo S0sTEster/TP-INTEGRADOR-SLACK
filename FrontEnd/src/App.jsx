@@ -10,6 +10,7 @@ import ResetPasswordScreen from './screens/ResetPasswordScreen/ResetPasswordScre
 import CreateWorkspaceScreen from './screens/CreateWorkspaceScreen/CreateWorkspaceScreen'
 import WorkspaceScreen from './screens/WorkspaceScreen/WorkspaceScreen'
 import JoinWorkspaceScreen from './screens/JoinWorkspaceScreen/JoinWorkspaceScreen'
+import WelcomeScreen from './screens/WelcomeScreen/WelcomeScreen'
 import AuthMiddleware from './middleware/AuthMiddleware'
 
 
@@ -24,6 +25,7 @@ const App = () => {
       <Route path='/workspace/:workspace_id' element={<WorkspaceScreen/>}/>
       </Route>
         
+      <Route path='/welcome' element={<WelcomeScreen/>} />
       <Route path='/login' element={<LoginScreen/>}/>
       <Route path='/register' element={<RegisterScreen/>} />
       <Route path='/verify-email' element={<VerifyEmailScreen/>} />

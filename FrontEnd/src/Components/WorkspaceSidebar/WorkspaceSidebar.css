@@ -16,15 +16,21 @@
 
 .workspace-sidebar__header {
   flex-shrink: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+}
+
+.workspace-sidebar__header-row {
+  display: flex;
+  align-items: center;
 }
 
 .workspace-sidebar__workspace {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
   background: none;
   border: none;
   cursor: pointer;
@@ -34,6 +40,65 @@
 
 .workspace-sidebar__workspace:hover {
   background-color: var(--color-primary-hover);
+}
+
+/* Herramientas decorativas del header (engranaje y lapiz). */
+
+.workspace-sidebar__header-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding-right: var(--space-2);
+}
+
+.workspace-sidebar__tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.workspace-sidebar__tool:hover {
+  background-color: var(--color-primary-hover);
+  color: #ffffff;
+}
+
+/* El engranaje de eliminacion se distingue con un tono rojizo. */
+.workspace-sidebar__header-tools--danger {
+  padding-left: 0;
+}
+
+.workspace-sidebar__header-tools--danger .workspace-sidebar__tool:hover {
+  background-color: rgba(179, 38, 30, 0.25);
+  color: #f1b8b4;
+}
+
+/* ---------- Buscador decorativo ---------- */
+
+.workspace-sidebar__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: 5px var(--space-2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .workspace-sidebar__workspace-name {
@@ -50,6 +115,86 @@
   height: 16px;
   flex-shrink: 0;
   opacity: 0.8;
+  transition: transform var(--transition-base);
+}
+
+.workspace-sidebar__chevron--open {
+  transform: rotate(180deg);
+}
+
+/* ---------- Bandeja de informacion del workspace ----------
+   Se despliega bajo el header al clickear el nombre. Muestra la
+   descripcion, que permanece oculta en el header. */
+
+.workspace-sidebar__info-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: var(--space-2);
+  right: var(--space-2);
+  z-index: 20;
+  padding: var(--space-3);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+}
+
+.workspace-sidebar__info-name {
+  display: block;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.workspace-sidebar__info-description {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  /* La descripcion puede llegar a 1000 caracteres: la bandeja
+     scrollea y respeta saltos de linea del texto original. */
+  max-height: 40vh;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- Footer: acceso rapido a invitar miembros ---------- */
+
+.workspace-sidebar__footer {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.workspace-sidebar__invite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  background: none;
+  border: 1px solid var(--color-primary-light);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.workspace-sidebar__invite:hover {
+  background-color: var(--color-primary-hover);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.workspace-sidebar__invite svg {
+  flex-shrink: 0;
 }
 
 /* ---------- Zona con scroll ---------- */
@@ -71,7 +216,7 @@
 
 /* ---------- Secciones ---------- */
 
-.workspace-sidebar__section + .workspace-sidebar__section {
+.workspace-sidebar__section {
   margin-top: var(--space-4);
 }
 
@@ -150,6 +295,64 @@
   list-style: none;
 }
 
+/* Lista separada del bloque anterior por una linea sutil. */
+.workspace-sidebar__list--divided {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Filas de navegacion decorativas ---------- */
+
+.workspace-sidebar__item {
+  list-style: none;
+  margin: 0 var(--space-2);
+}
+
+.workspace-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--transition-base);
+}
+
+.workspace-sidebar__link:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.workspace-sidebar__link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.workspace-sidebar__link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 700;
+}
+
+.workspace-sidebar__link-label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .workspace-sidebar__status {
   padding: var(--space-1) var(--space-4);
   color: rgba(255, 255, 255, 0.7);
@@ -166,8 +369,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-4);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color var(--transition-base);
 }
@@ -219,10 +423,10 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  padding: var(--space-1) var(--space-4);
+  padding: var(--space-1) var(--space-2);
   background: none;
   border: none;
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: var(--radius-sm);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -236,7 +440,7 @@
 
 .workspace-sidebar__channel--selected,
 .workspace-sidebar__channel--selected:hover {
-  background-color: var(--color-primary-active);
+  background-color: var(--color-primary-light);
 }
 
 .workspace-sidebar__channel--selected .workspace-sidebar__channel-name {

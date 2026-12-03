@@ -1,0 +1,170 @@
+/* ==========================================================================
+   WorkspaceIconRail: rail vertical de iconos a la izquierda del sidebar.
+   Fondo aubergine mas oscuro que el sidebar, items con icono + etiqueta.
+   ========================================================================== */
+
+.workspace-icon-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  height: 100%;
+  padding: var(--space-2) 0 var(--space-3);
+  background-color: #3b1143;
+  color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+}
+
+/* ---------- Avatar del workspace ---------- */
+
+.workspace-icon-rail__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  margin-bottom: var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #7c3f87, #481a54);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--transition-base);
+}
+
+.workspace-icon-rail__avatar:hover {
+  transform: scale(1.05);
+}
+
+/* ---------- Items con icono + etiqueta ---------- */
+
+.workspace-icon-rail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: rgba(255, 255, 255, 0.65);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.workspace-icon-rail__item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.workspace-icon-rail__item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workspace-icon-rail__item-label {
+  max-width: 62px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* ---------- Zona inferior: crear, tema y presencia ---------- */
+
+.workspace-icon-rail__spacer {
+  flex: 1;
+}
+
+.workspace-icon-rail__plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.workspace-icon-rail__plus svg {
+  width: 16px;
+  height: 16px;
+}
+
+.workspace-icon-rail__plus:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.workspace-icon-rail__moon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-3);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.workspace-icon-rail__moon:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.workspace-icon-rail__moon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.workspace-icon-rail__presence {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #36c5f0, #2eb67d);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.workspace-icon-rail__presence::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #2bac76;
+  border: 2px solid #3b1143;
+}

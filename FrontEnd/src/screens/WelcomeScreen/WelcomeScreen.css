@@ -1,0 +1,348 @@
+/* ==========================================================================
+   WelcomeScreen
+   ========================================================================== */
+
+.welcome-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-register);
+  background-color: var(--color-bg);
+}
+
+/* Barra de navegación ------------------------------------------------------ */
+
+.welcome-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 14px clamp(16px, 4vw, 40px);
+}
+
+.welcome-navbar__left {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  min-width: 0;
+}
+
+.welcome-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: #1d1c1d;
+}
+
+.welcome-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.welcome-logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.welcome-logo__word {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.welcome-logo__from {
+  margin-top: 2px;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #454245;
+  white-space: nowrap;
+}
+
+.welcome-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.welcome-nav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1d1c1d;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.welcome-nav__item:hover {
+  color: var(--color-primary);
+}
+
+.welcome-nav__caret {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.welcome-navbar__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+  flex-shrink: 0;
+}
+
+.welcome-navbar__login {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1d1c1d;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.welcome-navbar__login:hover {
+  color: var(--color-primary);
+}
+
+/* Botones de la barra ------------------------------------------------------ */
+
+.welcome-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.welcome-button--solid {
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.welcome-button--solid:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.welcome-button--outline {
+  color: var(--color-primary);
+  background-color: transparent;
+  border: 1px solid var(--color-primary);
+}
+
+.welcome-button--outline:hover {
+  box-shadow: 0 0 0 1px var(--color-primary) inset;
+}
+
+.welcome-button:focus-visible,
+.welcome-hero__cta:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Hero ---------------------------------------------------------------------- */
+
+.welcome-hero {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(40px, 9vh, 96px) var(--space-5) var(--space-6);
+  text-align: center;
+  animation: welcome-hero-in 420ms ease both;
+}
+
+@keyframes welcome-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome-hero__title {
+  max-width: 880px;
+  margin: 0 auto;
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.welcome-hero__subtitle {
+  max-width: 640px;
+  margin: 20px auto 0;
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.welcome-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(24px, 4vh, 36px);
+  padding: 18px 56px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.welcome-hero__cta:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 24px rgba(var(--color-primary-rgb), 0.3);
+}
+
+.welcome-hero__cta:active {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+/* Confianza ----------------------------------------------------------------- */
+
+.welcome-trust {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5) clamp(48px, 10vh, 96px);
+}
+
+.welcome-trust__label {
+  font-size: 0.875rem;
+  color: #454245;
+  text-align: center;
+}
+
+.welcome-trust__logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(20px, 4vw, 48px);
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #6e6574;
+}
+
+.welcome-trust__logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  opacity: 0.75;
+  user-select: none;
+}
+
+.welcome-trust__logo--gm {
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+}
+
+.welcome-trust__logo--openai {
+  font-weight: 600;
+}
+
+.welcome-trust__logo--target {
+  font-size: 1.625rem;
+}
+
+.welcome-trust__logo--paramount {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.welcome-trust__logo--stripe {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.welcome-trust__logo--ibm {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+/* Responsive ---------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .welcome-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome-navbar {
+    padding: 12px var(--space-4);
+  }
+
+  .welcome-button--outline,
+  .welcome-navbar__login {
+    display: none;
+  }
+
+  .welcome-logo__from {
+    display: none;
+  }
+
+  .welcome-hero {
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+
+  .welcome-hero__cta {
+    width: 100%;
+    max-width: 360px;
+    padding: 16px 32px;
+  }
+
+  .welcome-trust {
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+}
+
+/* Accesibilidad ------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-hero {
+    animation: none;
+  }
+
+  .welcome-button,
+  .welcome-hero__cta {
+    transition: none;
+  }
+}

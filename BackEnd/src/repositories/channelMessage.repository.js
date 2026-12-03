@@ -20,6 +20,15 @@ class ChannelMessageRepository {
             .limit(200)
         return result
     }
+
+    // Elimina todos los mensajes de los canales indicados (usado al borrar
+    // un workspace completo).
+    async deleteAllByChannelIds(channel_ids) {
+        const result = await ChannelMessage.deleteMany(
+            { fk_id_canal: { $in: channel_ids } }
+        )
+        return result
+    }
 }
 
 const channel_message_repository = new ChannelMessageRepository()

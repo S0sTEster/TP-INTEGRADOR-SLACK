@@ -93,7 +93,11 @@ export async function updateWorkspace(request, response) {
     const { workspace_id } = request.params
     const { name, description } = request.body
 
-    await update_workspace(workspace_id, { name, description })
+    // El service valida y recorta los datos, y devuelve el workspace ya actualizado.
+    const workspace_updated = await update_workspace(
+        workspace_id,
+        { name, description }
+    )
 
     return response.status(200).send(
         {
@@ -101,7 +105,7 @@ export async function updateWorkspace(request, response) {
             status: 200,
             message: "Workspace actualizado correctamente",
             data: {
-                workspace_updated: request.workspace
+                workspace_updated
             }
         }
     )

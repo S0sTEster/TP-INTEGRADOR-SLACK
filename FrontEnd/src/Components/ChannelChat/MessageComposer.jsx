@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
     LinkIcon,
     ListOrderedIcon,
@@ -38,8 +38,29 @@ function ToolDivider() {
 
 export default function MessageComposer({ channel_name, disabled, onSendMessage }) {
     const [contenido, setContenido] = useState('')
+    const textarea_ref = useRef(null)
 
     const can_send = !disabled && contenido.trim().length > 0
+
+    // El textarea crece con el contenido hasta el maximo del CSS (150px);
+    // pasado ese limite, aparece el scroll interno como en Slack.
+    function resize_textarea() {
+        const textarea = textarea_ref.current
+
+        if (!textarea) {
+            return
+        }
+
+        textarea.style.height = 'auto'
+        textarea.style.height = textarea.scrollHeight + 'px'
+    }
+
+    useEffect(
+        () => {
+            resize_textarea()
+        },
+        [contenido]
+    )
 
     async function handle_send() {
         if (!can_send) {
@@ -105,6 +126,7 @@ export default function MessageComposer({ channel_name, disabled, onSendMessage 
 
                 <textarea
                     className='channel-chat__composer-input'
+                    ref={textarea_ref}
                     value={contenido}
                     placeholder={'Enviar un mensaje a #' + channel_name}
                     rows={1}
