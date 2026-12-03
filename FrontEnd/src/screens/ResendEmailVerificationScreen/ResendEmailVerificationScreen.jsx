@@ -1,28 +1,17 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
-import useRequest from '../../hooks/useRequest'
-import { resendVerificationEmail } from '../../services/authService'
+import useResendVerification from '../../hooks/useResendVerification'
 import './ResendEmailVerificationScreen.css'
 
 function ResendEmailVerificationScreen() {
-  const [email, setEmail] = useState('')
-  const [validationError, setValidationError] = useState('')
-  const { loading, response, error, sendRequest } = useRequest()
-
-  function handleChange(event) {
-    setEmail(event.target.value)
-    if (validationError) setValidationError('')
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (!email.trim()) {
-      setValidationError('Ingresá tu correo electrónico para reenviar el enlace.')
-      return
-    }
-    setValidationError('')
-    sendRequest(() => resendVerificationEmail(email.trim()))
-  }
+  const {
+    email,
+    handleChange,
+    handleSubmit,
+    loading,
+    response,
+    error,
+    validationError
+  } = useResendVerification()
 
   return (
     <main className='resend-screen'>

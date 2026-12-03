@@ -1,28 +1,17 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
-import useRequest from '../../hooks/useRequest'
-import { forgotPassword } from '../../services/authService'
+import useForgotPassword from '../../hooks/useForgotPassword'
 import './ForgotPasswordScreen.css'
 
 function ForgotPasswordScreen() {
-  const [email, setEmail] = useState('')
-  const [validationError, setValidationError] = useState('')
-  const { loading, response, error, sendRequest } = useRequest()
-
-  function handleChange(event) {
-    setEmail(event.target.value)
-    if (validationError) setValidationError('')
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (!email.trim()) {
-      setValidationError('Ingresá tu correo electrónico para restablecer tu contraseña.')
-      return
-    }
-    setValidationError('')
-    sendRequest(() => forgotPassword(email.trim()))
-  }
+  const {
+    email,
+    handleChange,
+    handleSubmit,
+    loading,
+    response,
+    error,
+    validationError
+  } = useForgotPassword()
 
   return (
     <main className='forgot-screen'>

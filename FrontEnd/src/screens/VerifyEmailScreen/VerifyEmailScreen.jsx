@@ -1,42 +1,9 @@
-import { useEffect, useRef } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import useRequest from '../../hooks/useRequest'
-import { verifyEmail } from '../../services/authService'
+import { Link } from 'react-router'
+import useVerifyEmail from '../../hooks/useVerifyEmail'
 import './VerifyEmailScreen.css'
 
-const REDIRECT_DELAY_MS = 2500
-
 function VerifyEmailScreen() {
-  const [searchParams] = useSearchParams()
-  const verificationToken = searchParams.get('verification_token')
-  const { loading, response, error, sendRequest } = useRequest()
-  const navigate = useNavigate()
-  const requestSent = useRef(false)
-
-  useEffect(() => {
-    if (!verificationToken || requestSent.current) {
-      return
-    }
-
-    requestSent.current = true
-    sendRequest(() => verifyEmail(verificationToken))
-  }, [verificationToken, sendRequest])
-
-  useEffect(() => {
-    if (!response) {
-      return
-    }
-
-    const redirectTimeout = setTimeout(
-      () => navigate('/login', { replace: true }),
-      REDIRECT_DELAY_MS
-    )
-
-    return () => clearTimeout(redirectTimeout)
-  }, [response, navigate])
-
-  const hasToken = Boolean(verificationToken)
-  const isVerifying = hasToken && (loading || (!response && !error))
+  const { hasToken, isVerifying, response, error } = useVerifyEmail()
 
   return (
     <main className='verify-screen'>
