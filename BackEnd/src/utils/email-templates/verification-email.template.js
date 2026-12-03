@@ -101,28 +101,27 @@ function build_verification_email({ username, email, verify_email_url }) {
                             </p>
                         </td>
                     </tr>
-                    <!-- Boton principal (mismo estilo que verify-action) -->
+                    <!-- Boton principal (mismo estilo que verify-action).
+                         Sin comentarios condicionales MSO/VML: los Outlook
+                         modernos los interpretan mal y prefijan el link con
+                         su URI interna (render://init-bundle/). -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:32px 48px 0;">
-                            <!--[if mso]>
-                            <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${verify_email_url}" style="height:44px; v-text-anchor:middle; width:230px;" arcsize="18%" stroke="f" fillcolor="#481a54">
-                                <w:anchor-click />
-                                <center style="color:#ffffff; font-family:Arial, sans-serif; font-size:16px; font-weight:bold;">Verificar mi correo</center>
-                            </v:roundrect>
-                            <![endif]-->
-                            <!--[if !mso]><!-->
                             <a class="email-btn" href="${verify_email_url}" target="_blank" style="display:inline-block; padding:14px 36px; background-color:#481a54; color:#ffffff; font-family:${EMAIL_FONT_STACK}; font-size:16px; font-weight:700; line-height:1; text-decoration:none; border-radius:8px; box-shadow:0 10px 20px rgba(72,26,84,0.25);">
                                 Verificar mi correo
                             </a>
-                            <!--<![endif]-->
                         </td>
                     </tr>
-                    <!-- Enlace alternativo -->
+                    <!-- Enlace alternativo como texto plano copiable: si el
+                         cliente de mail rompe el link, el usuario siempre
+                         puede copiar y pegar la URL. -->
                     <tr>
                         <td align="center" class="email-pad" style="padding:20px 48px 0;">
                             <p style="margin:0; font-family:${EMAIL_FONT_STACK}; font-size:13px; line-height:1.5; color:#6e6574;">
-                                Si el botón no funciona,
-                                <a href="${verify_email_url}" target="_blank" style="color:#481a54; font-weight:700; text-decoration:underline;">abrí el enlace de verificación</a>
+                                Si el botón no funciona, copiá y pegá este enlace en tu navegador:
+                            </p>
+                            <p style="margin:8px 0 0; font-family:${EMAIL_FONT_STACK}; font-size:12px; line-height:1.5; color:#481a54; word-break:break-all;">
+                                ${verify_email_url}
                             </p>
                         </td>
                     </tr>
