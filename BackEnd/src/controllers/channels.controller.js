@@ -6,6 +6,7 @@ import {
     get_channel_or_fail
 } from "../services/channels.services.js"
 import { subscribeToMessageCreated } from "../events/messageEvents.js"
+import { map_message_dto } from "../dto/message.dto.js"
 
 
 export async function createChannel(request, response) {
@@ -73,16 +74,6 @@ export async function getChannelMessages(request, response) {
     )
 }
 
-
-function map_message_dto(message, requester_id) {
-    return {
-        message_id: message._id,
-        contenido: message.contenido,
-        nombre_autor: message.nombre_autor,
-        fecha_creacion: message.fecha_creacion,
-        es_propio: String(message.fk_id_usuario) === String(requester_id)
-    }
-}
 
 export async function streamChannelMessages(request, response) {
     const { workspace_id, channel_id } = request.params
