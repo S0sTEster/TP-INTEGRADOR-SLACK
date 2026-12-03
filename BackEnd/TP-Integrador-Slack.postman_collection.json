@@ -1,0 +1,1003 @@
+{
+	"info": {
+		"_postman_id": "8f14e45f-ceea-467f-a9d2-3f6c1b0e7a21",
+		"name": "TP Integrador Slack - Backend API",
+		"description": "Coleccion del backend del TP Integrador Slack (Express 5 + MongoDB + JWT).\n\n## Puesta en marcha\n1. Importa esta coleccion y el environment `TP Integrador Slack - Local + Produccion`.\n2. Selecciona el environment. Por defecto `base_url` apunta a `{{local_url}}` (http://localhost:8080/). Para probar contra produccion, cambia el valor de `base_url` a `{{prod_url}}` (https://tp-integrador-slack-backend.vercel.app/).\n3. Flujo sugerido: **Register** -> verificar email (copia el `verification_token` del enlace del mail a la variable de coleccion) -> **Login** (el `auth_token` se guarda solo) -> **Crear workspace** (guarda `workspace_id`) -> **Crear canal** (guarda `channel_id`) -> mensajes.\n\n## Autenticacion\n- Bearer Token `{{auth_token}}` a nivel coleccion. El middleware tambien acepta `?auth_token=` como query param (util para SSE).\n- Las carpetas Auth y Users son publicas (noauth).\n\n## Roles en workspaces\n- `owner`: todo (eliminar workspace, invitar admins).\n- `admin`: actualizar workspace, crear canales, invitar usuarios.\n- `user`: leer workspace/canales/mensajes y enviar mensajes.\n\n## Notas\n- `/api/workspace` y `/api/workspaces` son alias del mismo router.\n- El login requiere email verificado (403 si no lo esta).\n- El endpoint de stream es SSE: Postman no lo reproduce bien (la conexion queda abierta). Usalo con curl o el navegador si queres ver los eventos en vivo.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"description": "Endpoints publicos de autenticacion: registro, login, verificacion de email y recupero de contrasena. Prefijo: /api/auth",
+			"auth": {
+				"type": "noauth"
+			},
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{username}}\",\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/auth/register",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registra un usuario nuevo.\n\nReglas del backend:\n- `username`, `email` y `password` obligatorios.\n- `password` minimo 8 caracteres.\n- Email con formato valido y no registrado previamente.\n- Envia un mail de verificacion (si falla el envio, responde 503 y elimina el usuario creado).\n\nRespuesta: 201 `{ ok, status, message }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 - Usuario registrado', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/auth/login",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Inicia sesion y devuelve un JWT.\n\nReglas del backend:\n- Email y password obligatorios (strings).\n- 401 si las credenciales son invalidas.\n- 403 si el email no esta verificado.\n\nRespuesta: 200 `{ ok, status, message, data: { auth_token } }`.\n\nEl script de tests guarda `data.auth_token` en la variable de coleccion `auth_token`, que usan el resto de los requests protegidos."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const body = pm.response.json();",
+									"",
+									"pm.test('Status 200 - Login exitoso', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(body.ok).to.eql(true);",
+									"});",
+									"",
+									"if (body && body.data && body.data.auth_token) {",
+									"    pm.collectionVariables.set('auth_token', body.data.auth_token);",
+									"    console.log('auth_token guardado en variables de coleccion');",
+									"}"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Verificar email (query param)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/auth/verify-email?verification_token={{verification_token}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"verify-email"
+							],
+							"query": [
+								{
+									"key": "verification_token",
+									"value": "{{verification_token}}",
+									"description": "Token JWT del enlace de verificacion recibido por email (expira en 7 dias)."
+								}
+							]
+						},
+						"description": "Verifica el email del usuario usando el token por query string.\n\nCopia el valor de `verification_token` del enlace del mail (`/verify-email?verification_token=...`) a la variable de coleccion `verification_token`.\n\nErrores: 400 token invalido/expirado o ya verificado, 404 usuario inexistente, 403 usuario desactivado.\n\nRespuesta: 200 `{ ok, status, message }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 - Email verificado', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Verificar email (token en path)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/auth/verify-email/{{verification_token}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"verify-email",
+								"{{verification_token}}"
+							]
+						},
+						"description": "Variante de verificacion de email con el token como parametro de ruta: GET /api/auth/verify-email/:verify_email_token.\n\nMismo comportamiento que la variante por query param."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 - Email verificado', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Reenviar email de verificacion",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/auth/verify-email/{{email}}/resend",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"verify-email",
+								"{{email}}",
+								"resend"
+							]
+						},
+						"description": "Reenvia el mail de verificacion: GET /api/auth/verify-email/:email/resend.\n\nResponde 200 siempre que el email tenga formato valido (no revela si la cuenta existe). Solo envia el mail si la cuenta existe, esta activa y no esta verificada."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Forgot password",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{email}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/auth/forgot-password",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"forgot-password"
+							]
+						},
+						"description": "Envia un mail con el enlace para restablecer la contrasena.\n\nResponde 200 aunque el email no este registrado (no revela cuentas). El enlace incluye `reset_token` (JWT valido por 1 hora): copialo a la variable de coleccion `reset_token` para usar en Reset password."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Reset password",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reset_token\": \"{{reset_token}}\",\n    \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/auth/reset-password",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"auth",
+								"reset-password"
+							]
+						},
+						"description": "Restablece la contrasena usando el token del mail de recupero.\n\nReglas del backend:\n- `reset_token` obligatorio (JWT con purpose password_reset, expira en 1 hora).\n- `password` obligatoria, minimo 8 caracteres.\n\nErrores: 400 token invalido/expirado, 404 usuario inexistente, 403 usuario desactivado.\n\nRespuesta: 200 `{ ok, status, message }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 - Password restablecida', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"description": "Endpoints publicos de usuarios. Prefijo: /api/users",
+			"auth": {
+				"type": "noauth"
+			},
+			"item": [
+				{
+					"name": "Listar usuarios",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/users",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"users"
+							]
+						},
+						"description": "Devuelve la lista de usuarios.\n\nRespuesta: 200 `{ ok, status, message, data: { users } }`.\n\nUtil para copiar un `_id` a la variable `user_id` y probar el detalle de usuario."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Obtener usuario por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/users/{{user_id}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"users",
+								"{{user_id}}"
+							]
+						},
+						"description": "Devuelve el detalle de un usuario: GET /api/users/:user_id.\n\nCarga el `_id` obtenido en Listar usuarios en la variable de coleccion `user_id`.\n\nRespuesta: 200 `{ ok, status, message, data: { user } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Workspaces",
+			"description": "Gestion de espacios de trabajo. Prefijo: /api/workspaces (alias: /api/workspace).\n\nTodos los requests requieren Bearer Token. Segun el endpoint se exige ser miembro del workspace o tener rol owner/admin.\n\nEl request Crear workspace guarda automaticamente el `_id` en la variable `workspace_id`.",
+			"item": [
+				{
+					"name": "Crear workspace",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Mi Workspace\",\n    \"description\": \"Workspace de prueba del TP Integrador Slack\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/workspaces",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces"
+							]
+						},
+						"description": "Crea un workspace y asigna al usuario autenticado como owner.\n\nReglas del backend:\n- `name` obligatorio, maximo 30 caracteres.\n- `description` opcional, maximo 1000 caracteres.\n\nRespuesta: 201 `{ ok, status, message, data: { workspace_created, owner_membership } }`.\n\nEl script de tests guarda `workspace_created._id` en la variable `workspace_id`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const body = pm.response.json();",
+									"",
+									"pm.test('Status 201 - Workspace creado', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (body && body.data && body.data.workspace_created && body.data.workspace_created._id) {",
+									"    pm.collectionVariables.set('workspace_id', body.data.workspace_created._id);",
+									"    console.log('workspace_id guardado:', body.data.workspace_created._id);",
+									"}"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Listar mis workspaces",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces"
+							]
+						},
+						"description": "Devuelve los workspaces de los que el usuario autenticado es miembro, con su rol y la lista de miembros de cada uno.\n\nRespuesta: 200 `{ ok, status, message, data: { workspaces } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Obtener workspace por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}"
+							]
+						},
+						"description": "Devuelve el workspace y el rol del usuario autenticado en el: GET /api/workspaces/:workspace_id.\n\nRequiere ser miembro (403 si no lo sos, 404 si el workspace no existe).\n\nRespuesta: 200 `{ ok, status, message, data: { workspace_selected, user_rol } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Listar miembros del workspace",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/members",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"members"
+							]
+						},
+						"description": "Devuelve los miembros del workspace: GET /api/workspaces/:workspace_id/members.\n\nRequiere ser miembro del workspace.\n\nRespuesta: 200 `{ ok, status, message, data: { members } }` con `member_id`, `member_name`, `member_email`, `member_rol`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Actualizar workspace",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Workspace Renombrado\",\n    \"description\": \"Nueva descripcion del workspace\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}"
+							]
+						},
+						"description": "Actualiza nombre y descripcion del workspace: PUT /api/workspaces/:workspace_id.\n\nRequiere rol owner o admin (403 si no).\n\nReglas: `name` obligatorio (max. 30 caracteres), `description` opcional (max. 1000).\n\nRespuesta: 200 `{ ok, status, message, data: { workspace_updated } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 - Workspace actualizado', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Eliminar workspace",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}"
+							]
+						},
+						"description": "Elimina el workspace: DELETE /api/workspaces/:workspace_id.\n\nRequiere rol owner (403 si no).\n\nElimina en cascada: mensajes de sus canales, canales y membresias.\n\nRespuesta: 200 `{ ok, status, message, data: { workspace_deleted } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 - Workspace eliminado', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Crear invitacion",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"guest_email\": \"{{guest_email}}\",\n    \"rol\": \"user\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/invitations",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"invitations"
+							]
+						},
+						"description": "Invita a un usuario al workspace por email: POST /api/workspaces/:workspace_id/invitations.\n\nRequiere rol owner o admin.\n\nReglas del backend:\n- `guest_email` obligatorio y con formato valido.\n- `rol` opcional (default `user`); valores permitidos: `user` | `admin`. Solo el owner puede invitar admins.\n- 400 si el invitado ya es miembro.\n- Envia un mail con el enlace `/join-workspace?invite_token=...` (el token expira en 7 dias). Copia ese `invite_token` a la variable de coleccion para Aceptar invitacion.\n\nRespuesta: 201 `{ ok, status, message, data: { invitation_created } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 - Invitacion enviada', function () {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Aceptar invitacion",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"invite_token\": \"{{invite_token}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/workspaces/invitations/accept",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"invitations",
+								"accept"
+							]
+						},
+						"description": "Acepta una invitacion y crea la membresia: POST /api/workspaces/invitations/accept.\n\nRequiere estar autenticado con la cuenta cuyo email coincida con el email invitado (403 si no coincide).\n\nReglas:\n- `invite_token` obligatorio (JWT del mail de invitacion, expira en 7 dias).\n- 400 si ya sos miembro, 404 si el workspace ya no existe.\n\nRespuesta: 201 `{ ok, status, message, data: { invitation_accepted } }` con `workspace_id`, `workspace_name`, `rol`, `membership`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const body = pm.response.json();",
+									"",
+									"pm.test('Status 201 - Te uniste al workspace', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (body && body.data && body.data.invitation_accepted && body.data.invitation_accepted.workspace_id) {",
+									"    pm.collectionVariables.set('workspace_id', body.data.invitation_accepted.workspace_id);",
+									"    console.log('workspace_id actualizado:', body.data.invitation_accepted.workspace_id);",
+									"}"
+								]
+							}
+						}
+					],
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Channels",
+			"description": "Canales y mensajes dentro de un workspace. Prefijo: /api/workspaces/:workspace_id/channels.\n\nTodos los requests requieren Bearer Token y ser miembro del workspace. Crear canales requiere rol owner/admin.\n\nUsa la variable `workspace_id` (se completa sola al crear un workspace). El request Crear canal guarda el `_id` en `channel_id`.",
+			"item": [
+				{
+					"name": "Listar canales",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/channels",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"channels"
+							]
+						},
+						"description": "Lista los canales del workspace: GET /api/workspaces/:workspace_id/channels.\n\nRequiere ser miembro del workspace.\n\nRespuesta: 200 `{ ok, status, message, data: { channels } }` con `channel_id`, `channel_name`, `channel_description`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Crear canal",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"general\",\n    \"description\": \"Canal general del workspace\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/channels",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"channels"
+							]
+						},
+						"description": "Crea un canal en el workspace: POST /api/workspaces/:workspace_id/channels.\n\nRequiere rol owner o admin (403 si no).\n\nReglas: `name` obligatorio (max. 30 caracteres), `description` opcional (max. 1000).\n\nRespuesta: 201 `{ ok, status, message, data: { channel_created } }`.\n\nEl script de tests guarda `channel_created._id` en la variable `channel_id`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const body = pm.response.json();",
+									"",
+									"pm.test('Status 201 - Canal creado', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (body && body.data && body.data.channel_created && body.data.channel_created._id) {",
+									"    pm.collectionVariables.set('channel_id', body.data.channel_created._id);",
+									"    console.log('channel_id guardado:', body.data.channel_created._id);",
+									"}"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Obtener mensajes del canal",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"channels",
+								"{{channel_id}}",
+								"messages"
+							]
+						},
+						"description": "Devuelve los mensajes del canal: GET /api/workspaces/:workspace_id/channels/:channel_id/messages.\n\nRequiere ser miembro del workspace. 404 si el canal no existe o no pertenece al workspace.\n\nRespuesta: 200 `{ ok, status, message, data: { messages } }`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ok = true', function () {",
+									"    pm.expect(pm.response.json().ok).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Enviar mensaje",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contenido\": \"Hola! Este es un mensaje de prueba.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"channels",
+								"{{channel_id}}",
+								"messages"
+							]
+						},
+						"description": "Envia un mensaje al canal: POST /api/workspaces/:workspace_id/channels/:channel_id/messages.\n\nRequiere ser miembro del workspace.\n\nReglas: `contenido` obligatorio, no vacio, maximo 2000 caracteres. El autor se toma del JWT.\n\nRespuesta: 201 `{ ok, status, message, data: { message_created } }`. El mensaje tambien se emite por el stream SSE del canal."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 - Mensaje enviado', function () {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Stream de mensajes (SSE)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages/stream?auth_token={{auth_token}}",
+							"host": [
+								"{{base_url}}api"
+							],
+							"path": [
+								"workspaces",
+								"{{workspace_id}}",
+								"channels",
+								"{{channel_id}}",
+								"messages",
+								"stream"
+							],
+							"query": [
+								{
+									"key": "auth_token",
+									"value": "{{auth_token}}",
+									"description": "El middleware de auth acepta el token por query param, ademas del header Authorization. Util para clientes SSE (EventSource) que no pueden enviar headers."
+								}
+							]
+						},
+						"description": "Stream Server-Sent Events de mensajes nuevos del canal: GET /api/workspaces/:workspace_id/channels/:channel_id/messages/stream.\n\nRequiere ser miembro del workspace.\n\nIMPORTANTE: Postman no maneja bien SSE. La conexion queda abierta (heartbeat cada 25s) y la respuesta no se muestra hasta cerrarla; cancela el request manualmente. Para ver los eventos en vivo usa curl:\n\ncurl -N \"{{base_url}}api/workspaces/WORKSPACE_ID/channels/CHANNEL_ID/messages/stream?auth_token=TOKEN\"\n\nCada mensaje nuevo del canal llega como `data: {JSON del mensaje}`."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Content-Type text/event-stream', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/event-stream');",
+									"});"
+								]
+							}
+						}
+					],
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080/",
+			"description": "Fallback si no hay environment seleccionado. El environment define base_url = {{local_url}} o {{prod_url}}."
+		},
+		{
+			"key": "auth_token",
+			"value": "",
+			"description": "JWT de sesion. Se completa automaticamente al ejecutar Login."
+		},
+		{
+			"key": "workspace_id",
+			"value": "",
+			"description": "ObjectId del workspace. Se completa automaticamente al crear un workspace o aceptar una invitacion."
+		},
+		{
+			"key": "channel_id",
+			"value": "",
+			"description": "ObjectId del canal. Se completa automaticamente al crear un canal."
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"description": "ObjectId de usuario para el detalle en /api/users/:user_id. Copialo de Listar usuarios."
+		},
+		{
+			"key": "username",
+			"value": "Usuario Demo",
+			"description": "Nombre de usuario usado en Register."
+		},
+		{
+			"key": "email",
+			"value": "usuario.demo@example.com",
+			"description": "Email usado en Register / Login / Forgot password / Reenviar verificacion."
+		},
+		{
+			"key": "password",
+			"value": "Password123",
+			"description": "Password usada en Register / Login / Reset password (minimo 8 caracteres)."
+		},
+		{
+			"key": "guest_email",
+			"value": "invitado@example.com",
+			"description": "Email del invitado en Crear invitacion."
+		},
+		{
+			"key": "verification_token",
+			"value": "",
+			"description": "Token del enlace de verificacion de email. Copialo del mail recibido."
+		},
+		{
+			"key": "reset_token",
+			"value": "",
+			"description": "Token del enlace de recupero de password. Copialo del mail recibido (expira en 1 hora)."
+		},
+		{
+			"key": "invite_token",
+			"value": "",
+			"description": "Token del enlace de invitacion a workspace. Copialo del mail recibido (expira en 7 dias)."
+		}
+	]
+}
