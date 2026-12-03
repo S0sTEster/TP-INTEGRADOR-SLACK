@@ -9,8 +9,6 @@ import {
 
 
 export async function register(request, response) {
-    console.log("[REGISTER]", request.body)
-
     await register_user(request.body)
 
     return response.status(201).send({
