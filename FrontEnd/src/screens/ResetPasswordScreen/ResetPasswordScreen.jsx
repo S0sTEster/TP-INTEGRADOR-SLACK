@@ -1,49 +1,20 @@
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import useRequest from '../../hooks/useRequest'
-import { resetPassword } from '../../services/authService'
+import { Link } from 'react-router'
+import useResetPassword from '../../hooks/useResetPassword'
 import './ResetPasswordScreen.css'
 
 function ResetPasswordScreen() {
-  const [searchParams] = useSearchParams()
-  const reset_token = searchParams.get('reset_token')
-
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [validationError, setValidationError] = useState('')
-  const { loading, response, error, sendRequest } = useRequest()
-
-  function handlePasswordChange(event) {
-    setPassword(event.target.value)
-    if (validationError) setValidationError('')
-  }
-
-  function handleConfirmPasswordChange(event) {
-    setConfirmPassword(event.target.value)
-    if (validationError) setValidationError('')
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-
-    if (!password.trim() || !confirmPassword.trim()) {
-      setValidationError('Completá ambos campos para restablecer tu contraseña.')
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setValidationError('Las contraseñas no coinciden.')
-      return
-    }
-
-    if (password.length < 8) {
-      setValidationError('La contraseña debe tener al menos 8 caracteres.')
-      return
-    }
-
-    setValidationError('')
-    sendRequest(() => resetPassword(reset_token, password))
-  }
+  const {
+    reset_token,
+    password,
+    confirmPassword,
+    handlePasswordChange,
+    handleConfirmPasswordChange,
+    handleSubmit,
+    loading,
+    response,
+    error,
+    validationError
+  } = useResetPassword()
 
   return (
     <main className='reset-screen'>

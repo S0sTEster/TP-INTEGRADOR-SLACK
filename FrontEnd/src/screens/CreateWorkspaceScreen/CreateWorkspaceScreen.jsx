@@ -1,40 +1,18 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
-import useForm from '../../hooks/useForm'
-import useRequest from '../../hooks/useRequest'
-import { createWorkspace } from '../../services/workspaceService'
+import useCreateWorkspace from '../../hooks/useCreateWorkspace'
 import './CreateWorkspaceScreen.css'
 
 const DESCRIPTION_MAX_LENGTH = 1000
 const NAME_MAX_LENGTH = 30
 
 function CreateWorkspaceScreen() {
-  const initial_state = { name: '', description: '' }
-  const { formState, handleChangeInput } = useForm(initial_state)
-  const { loading, response, error, sendRequest } = useRequest()
-  const [validationError, setValidationError] = useState('')
-  const navigate = useNavigate()
-
-  function handleInputChange(event) {
-    handleChangeInput(event)
-    if (validationError) setValidationError('')
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (!formState.name.trim()) {
-      setValidationError('Escribe un nombre para tu espacio de trabajo.')
-      return
-    }
-    setValidationError('')
-    sendRequest(() => createWorkspace(formState.name, formState.description))
-  }
-
-  useEffect(() => {
-    if (response && response.data) {
-      navigate('/')
-    }
-  }, [response, navigate])
+  const {
+    formState,
+    handleInputChange,
+    handleSubmit,
+    loading,
+    error,
+    validationError
+  } = useCreateWorkspace()
 
   return (
     <main className='create-workspace-screen'>

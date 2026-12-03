@@ -1,75 +1,15 @@
-import { useEffect, useRef } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import useRequest from '../../hooks/useRequest'
-import { acceptWorkspaceInvitation } from '../../services/workspaceService'
+import { Link } from 'react-router'
+import useJoinWorkspace from '../../hooks/useJoinWorkspace'
 import './JoinWorkspaceScreen.css'
 
-const REDIRECT_DELAY_MS = 2500
-
-const PENDING_INVITE_KEY = 'pending_invite_token'
-const REDIRECT_AFTER_LOGIN_KEY = 'redirect_after_login'
-
 function JoinWorkspaceScreen() {
-  const [searchParams] = useSearchParams()
-  const inviteToken = searchParams.get('invite_token')
-  const { loading, response, error, sendRequest } = useRequest()
-  const navigate = useNavigate()
-  const requestSent = useRef(false)
-
-  const isLoggedIn = Boolean(localStorage.getItem('auth_token'))
-
-  useEffect(() => {
-    if (!inviteToken || isLoggedIn) {
-      return
-    }
-
-    sessionStorage.setItem(PENDING_INVITE_KEY, inviteToken)
-    sessionStorage.setItem(REDIRECT_AFTER_LOGIN_KEY, window.location.pathname + window.location.search)
-    navigate('/login', { replace: true })
-  }, [inviteToken, isLoggedIn, navigate])
-
-  useEffect(() => {
-    if (requestSent.current) {
-      return
-    }
-
-    if (inviteToken && isLoggedIn) {
-      requestSent.current = true
-      sessionStorage.removeItem(PENDING_INVITE_KEY)
-      sendRequest(() => acceptWorkspaceInvitation(inviteToken))
-      return
-    }
-
-    if (!inviteToken && isLoggedIn) {
-      const pending_token = sessionStorage.getItem(PENDING_INVITE_KEY)
-
-      if (pending_token) {
-        requestSent.current = true
-        sessionStorage.removeItem(PENDING_INVITE_KEY)
-        sendRequest(() => acceptWorkspaceInvitation(pending_token))
-      }
-    }
-  }, [inviteToken, isLoggedIn, sendRequest])
-
-  useEffect(() => {
-    if (!response) {
-      return
-    }
-
-    const workspace_id = response.data?.invitation_accepted?.workspace_id
-    const redirect_path = workspace_id
-      ? `/workspace/${workspace_id}`
-      : '/home'
-
-    const redirectTimeout = setTimeout(
-      () => navigate(redirect_path, { replace: true }),
-      REDIRECT_DELAY_MS
-    )
-
-    return () => clearTimeout(redirectTimeout)
-  }, [response, navigate])
-
-  const workspace_name = response?.data?.invitation_accepted?.workspace_name
+  const {
+    inviteToken,
+    workspace_name,
+    loading,
+    response,
+    error
+  } = useJoinWorkspace()
 
   return (
     <main className='join-screen'>
