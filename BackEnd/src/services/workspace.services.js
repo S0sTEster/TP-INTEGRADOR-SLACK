@@ -34,6 +34,39 @@ function validate_workspace_data(name, description) {
     }
 }
 
+export async function authorize_workspace_access({ workspace_id, user_id, valid_roles }) {
+    const workspace_selected = await workspace_repository.getById(workspace_id)
+
+    const membership = await member_repository.getMembershipByUserAndWorkspace(user_id, workspace_id)
+    console.log('[WorkspaceMiddleware]:', membership, workspace_id, user_id)
+
+    if (!workspace_selected) {
+        throw new ServerError(
+            'Workspace no encontrado',
+            404
+        )
+    }
+
+    if (!membership) {
+        throw new ServerError(
+            'No eres miembro de este espacio de trabajo',
+            403
+        )
+    }
+
+    if (valid_roles.length > 0 && !valid_roles.includes(membership.rol)) {
+        throw new ServerError(
+            'No tienes permisos suficientes para hacer esta operacion',
+            403
+        )
+    }
+
+    return {
+        workspace: workspace_selected,
+        membership: membership
+    }
+}
+
 export async function create_workspace({ user_id, name, description }) {
     validate_workspace_data(name, description)
 
