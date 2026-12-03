@@ -1,6 +1,20 @@
+import ENVIRONMENT from "../config/environment.config.js"
+import mailer_transporter from "../config/mailer.config.js"
 import workspace_repository from "../repositories/workspace.repository.js"
 import member_repository from "../repositories/member.repository.js"
+import user_repository from "../repositories/user.repository.js"
 import ServerError from "../utils/error.util.js"
+import { build_workspace_invitation_email } from "../utils/email-templates/workspace-invitation-email.template.js"
+import jwt from "jsonwebtoken"
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// Roles que se pueden asignar al invitar (nunca se invita como owner).
+const INVITABLE_ROLES = ['user', 'admin']
+
+// Validez del token de invitacion.
+const INVITATION_TOKEN_EXPIRES_IN = '7d'
+const INVITATION_EXPIRATION_DAYS = 7
 
 /**
  * Valida los datos de un workspace (nombre y descripcion).
@@ -157,4 +171,176 @@ export async function update_workspace(workspace_id, update_data) {
 export async function delete_workspace(workspace_id) {
     await workspace_repository.deleteById(workspace_id)
     await member_repository.deleteAllMembershipsByWorkspaceId(workspace_id)
+}
+
+/**
+ * Genera el token JWT de invitacion a un workspace (valido por 7 dias).
+ * Igual que el resto de los tokens del sistema, lleva un `purpose` para
+ * que no se pueda reusar un token de invitacion para otra accion.
+ *
+ * @param {string} guest_email Email de la persona invitada
+ * @param {string} workspace_id Workspace al que se la invita
+ * @param {string} rol Rol que va a tener al unirse
+ * @returns {string}
+ */
+function generate_invitation_token(guest_email, workspace_id, rol) {
+    return jwt.sign(
+        {
+            email: guest_email,
+            workspace_id: workspace_id,
+            rol: rol,
+            purpose: 'workspace_invite'
+        },
+        ENVIRONMENT.JWT_SECRET_KEY,
+        {
+            expiresIn: INVITATION_TOKEN_EXPIRES_IN
+        }
+    )
+}
+
+/**
+ * Invita a una persona (por email) a unirse a un workspace: genera el
+ * token de invitacion y le envia un mail con el enlace para unirse.
+ * Si la persona ya es miembro, la invitacion se rechaza. Si todavia no
+ * tiene cuenta, igual se la invita: el mail le pide registrarse y el
+ * token queda esperando dentro de su validez.
+ *
+ * @param {object} params
+ * @param {string} params.workspace_id
+ * @param {object} params.workspace Workspace al que se invita (debe venir con name)
+ * @param {object} params.inviter Usuario que invita (debe venir con name, como authMiddleware)
+ * @param {string} params.guest_email Email de la persona invitada
+ * @param {string} [params.rol='user'] Rol que va a tener al unirse
+ * @returns {{ guest_email: string, rol: string, expiration_days: number }}
+ * @throws {ServerError}
+ */
+export async function create_workspace_invitation({ workspace_id, workspace, inviter, guest_email, rol }) {
+    if (!guest_email || !EMAIL_REGEX.test(guest_email)) {
+        throw new ServerError('El email de la persona a invitar es invalido', 400)
+    }
+
+    const assigned_rol = rol || 'user'
+
+    if (!INVITABLE_ROLES.includes(assigned_rol)) {
+        throw new ServerError('El rol de la invitacion es invalido', 400)
+    }
+
+    const guest_user = await user_repository.getByEmail(guest_email)
+
+    if (guest_user) {
+        const guest_membership = await member_repository.getMembershipByUserAndWorkspace(
+            guest_user._id,
+            workspace_id
+        )
+
+        if (guest_membership) {
+            throw new ServerError('Ese usuario ya es miembro del espacio de trabajo', 400)
+        }
+    }
+
+    const invitation_token = generate_invitation_token(guest_email, workspace_id, assigned_rol)
+
+    const invitation_url = `${ENVIRONMENT.URL_FRONTEND}/join-workspace?invite_token=${invitation_token}`
+
+    const { subject, text, html } = build_workspace_invitation_email(
+        {
+            guest_email: guest_email,
+            inviter_name: inviter.name,
+            workspace_name: workspace.name,
+            invite_url: invitation_url
+        }
+    )
+
+    try {
+        await mailer_transporter.sendMail(
+            {
+                to: guest_email,
+                from: ENVIRONMENT.GMAIL_USER,
+                subject: subject,
+                text: text,
+                html: html
+            }
+        )
+    } catch (email_error) {
+        console.log('[WORKSPACE INVITATION][EMAIL ERROR]', email_error)
+        throw new ServerError(
+            'No se pudo enviar el correo de invitacion. Por favor intenta nuevamente.',
+            503
+        )
+    }
+
+    return {
+        guest_email: guest_email,
+        rol: assigned_rol,
+        expiration_days: INVITATION_EXPIRATION_DAYS
+    }
+}
+
+/**
+ * Acepta una invitacion a un workspace a partir del token recibido por
+ * mail. Valida el token, verifica que el email del token coincida con
+ * el de la cuenta logueada (asi un tercero con el link no puede entrar
+ * con otra cuenta) y crea la membresia con el rol asignado.
+ *
+ * @param {object} params
+ * @param {string} params.user_id Id del usuario logueado
+ * @param {string} params.user_email Email del usuario logueado
+ * @param {string} params.invite_token Token recibido por querystring
+ * @returns {{ workspace_id: string, workspace_name: string, rol: string, membership: object }}
+ * @throws {ServerError}
+ */
+export async function accept_workspace_invitation({ user_id, user_email, invite_token }) {
+    if (!invite_token) {
+        throw new ServerError('Token de invitacion requerido', 400)
+    }
+
+    let decoded_token
+
+    try {
+        decoded_token = jwt.verify(
+            invite_token,
+            ENVIRONMENT.JWT_SECRET_KEY
+        )
+    } catch (token_error) {
+        throw new ServerError('El enlace de invitacion es invalido o expiro', 400)
+    }
+
+    if (decoded_token.purpose !== 'workspace_invite') {
+        throw new ServerError('El enlace de invitacion es invalido', 400)
+    }
+
+    if (decoded_token.email !== user_email) {
+        throw new ServerError(
+            'La invitacion fue enviada a otro correo. Inicia sesion con la cuenta correspondiente.',
+            403
+        )
+    }
+
+    const workspace_found = await workspace_repository.getById(decoded_token.workspace_id)
+
+    if (!workspace_found) {
+        throw new ServerError('El espacio de trabajo ya no existe', 404)
+    }
+
+    const existing_membership = await member_repository.getMembershipByUserAndWorkspace(
+        user_id,
+        decoded_token.workspace_id
+    )
+
+    if (existing_membership) {
+        throw new ServerError('Ya eres miembro de este espacio de trabajo', 400)
+    }
+
+    const membership_created = await member_repository.create(
+        user_id,
+        decoded_token.workspace_id,
+        decoded_token.rol
+    )
+
+    return {
+        workspace_id: decoded_token.workspace_id,
+        workspace_name: workspace_found.name,
+        rol: decoded_token.rol,
+        membership: membership_created
+    }
 }

@@ -1,5 +1,8 @@
 import { WorkspaceProvider } from "../../contexts/WorkspaceContext"
 import useWorkspaceContext from "../../contexts/useWorkspaceContext"
+import WorkspaceSidebar from "../../Components/WorkspaceSidebar/WorkspaceSidebar"
+import ChannelChat from "../../Components/ChannelChat/ChannelChat"
+import './WorkspaceScreen.css'
 
 const WorkspaceScreen = () => {
     const {
@@ -19,8 +22,11 @@ const WorkspaceScreen = () => {
     })
 
     return (
-        <div>
-            {/* Pantalla vacia por ahora */}
+        <div className='workspace-screen'>
+            <WorkspaceSidebar />
+            <main className='workspace-screen__main'>
+                <ChannelChat />
+            </main>
         </div>
     )
 }

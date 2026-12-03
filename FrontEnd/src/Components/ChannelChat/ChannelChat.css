@@ -1,0 +1,639 @@
+/* ==========================================================================
+   ChannelChat: area de chat a la derecha de la pantalla de workspace.
+   Tema oscuro aubergine, fiel a la referencia de Slack.
+   ========================================================================== */
+
+.channel-chat {
+  /* Paleta local del chat (tema oscuro de marca). */
+  --chat-bg: #1e1c22;
+  --chat-bg-header: #17161b;
+  --chat-border: rgba(255, 255, 255, 0.12);
+  --chat-text: #f6f4f7;
+  --chat-text-muted: rgba(255, 255, 255, 0.55);
+  --chat-own-bg: rgba(255, 255, 255, 0.06);
+  --chat-pill-bg: #45424a;
+
+  /* Espacio extra grande para el welcome (no existe en los tokens globales). */
+  --space-8: 64px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--chat-bg);
+  color: var(--chat-text);
+  overflow: hidden;
+}
+
+/* ---------- Header del canal ---------- */
+
+.channel-chat__header {
+  flex-shrink: 0;
+  background-color: var(--chat-bg-header);
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.channel-chat__header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+}
+
+.channel-chat__header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.channel-chat__header-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.channel-chat__header-hash {
+  margin-right: 2px;
+}
+
+.channel-chat__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+/* Botones redondos solo-icono del header. */
+.channel-chat__icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--chat-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.channel-chat__icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--chat-text);
+}
+
+/* Botones con etiqueta del header (Invitar, Junta). */
+.channel-chat__header-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  height: 32px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--chat-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.channel-chat__header-action:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--chat-text);
+}
+
+.channel-chat__header-action--labeled span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Pestanas bajo el header ---------- */
+
+.channel-chat__tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+}
+
+.channel-chat__tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--chat-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-base);
+}
+
+.channel-chat__tab:hover {
+  color: var(--chat-text);
+}
+
+.channel-chat__tab--active,
+.channel-chat__tab--active:hover {
+  color: var(--chat-text);
+  border-bottom-color: var(--chat-text);
+}
+
+.channel-chat__tab--add {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+/* ---------- Zona de mensajes ---------- */
+
+.channel-chat__messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-4);
+}
+
+.channel-chat__messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.channel-chat__messages::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+}
+
+.channel-chat__status {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  color: var(--chat-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Pantalla de bienvenida ---------- */
+
+.channel-chat__welcome {
+  padding: var(--space-8) var(--space-5) var(--space-5);
+}
+
+.channel-chat__welcome-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.channel-chat__welcome-emoji {
+  font-size: 1.75rem;
+}
+
+.channel-chat__welcome-text {
+  margin: 0;
+  max-width: 640px;
+  color: var(--chat-text);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+}
+
+/* Tarjetas decorativas del welcome. */
+
+.channel-chat__welcome-cards {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.channel-chat__card {
+  display: flex;
+  flex-direction: column;
+  width: 176px;
+  height: 224px;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.channel-chat__card--gif {
+  background-color: #8a4023;
+}
+
+.channel-chat__card--invite {
+  background-color: #472b4d;
+}
+
+.channel-chat__card-title {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.channel-chat__card-illustration {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--space-4);
+  position: relative;
+}
+
+/* Illustracion de la tarjeta GIF: mini panel blanco con grilla de emojis. */
+
+.channel-chat__gif-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: 6px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.channel-chat__gif-search {
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid #c9c2cf;
+}
+
+.channel-chat__gif-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  align-content: center;
+  text-align: center;
+  font-size: 1.125rem;
+}
+
+/* Illustracion de la tarjeta Invitar: avatares flotantes. */
+
+.channel-chat__invite-avatar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  font-size: 1.75rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.channel-chat__invite-avatar--1 {
+  top: 4%;
+  left: 6%;
+  background-color: #2e8f74;
+}
+
+.channel-chat__invite-avatar--2 {
+  top: 10%;
+  right: 4%;
+  background-color: #4aa3c7;
+}
+
+.channel-chat__invite-avatar--3 {
+  bottom: 0;
+  left: 32%;
+  background-color: #e75a8b;
+}
+
+/* ---------- Divider de fecha ---------- */
+
+.channel-chat__day-divider {
+  display: flex;
+  align-items: center;
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.channel-chat__day-divider::before,
+.channel-chat__day-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--chat-border);
+}
+
+.channel-chat__day-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  margin: 0 var(--space-2);
+  padding: 3px var(--space-3);
+  border-radius: 999px;
+  background-color: var(--chat-pill-bg);
+  color: var(--chat-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+/* ---------- Mensaje individual ---------- */
+
+.channel-message {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-5);
+  border-radius: var(--radius-sm);
+}
+
+.channel-message:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.channel-message--own {
+  background-color: var(--chat-own-bg);
+}
+
+.channel-message__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  margin-top: var(--space-1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.channel-message__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.channel-message__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.channel-message__author {
+  font-size: var(--font-size-base);
+  font-weight: 900;
+}
+
+.channel-message__time {
+  color: var(--chat-text-muted);
+  font-size: 0.6875rem;
+}
+
+.channel-message__content {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ---------- Barra de error ---------- */
+
+.channel-chat__error {
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  background-color: rgba(224, 30, 90, 0.25);
+  color: #f1b8b4;
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Composer ---------- */
+
+.channel-chat__composer {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-5) var(--space-4);
+}
+
+.channel-chat__composer-box {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  transition: border-color var(--transition-base);
+}
+
+.channel-chat__composer-box:focus-within {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+/* Barra de herramientas de formato (decorativa). */
+
+.channel-chat__composer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+.channel-chat__tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--chat-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.channel-chat__tool:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--chat-text);
+}
+
+.channel-chat__tool-text {
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.channel-chat__tool-text--bold {
+  font-weight: 900;
+}
+
+.channel-chat__tool-text--italic {
+  font-style: italic;
+  font-family: georgia, serif;
+}
+
+.channel-chat__tool-text--underline {
+  text-decoration: underline;
+}
+
+.channel-chat__tool-text--strike {
+  text-decoration: line-through;
+}
+
+.channel-chat__tool-text--small {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.channel-chat__tool-text--plus {
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.channel-chat__tool-text--boxed {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--chat-border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.channel-chat__tool-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--space-2);
+  background-color: var(--chat-border);
+  flex-shrink: 0;
+}
+
+/* Area de texto. */
+
+.channel-chat__composer-input {
+  resize: none;
+  max-height: 150px;
+  min-height: 24px;
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  border: none;
+  color: var(--chat-text);
+  font: inherit;
+  line-height: var(--line-height-base);
+  outline: none;
+}
+
+.channel-chat__composer-input::placeholder {
+  color: var(--chat-text-muted);
+}
+
+.channel-chat__composer-input:disabled {
+  opacity: 0.6;
+}
+
+/* Fila inferior: iconos a la izquierda, enviar a la derecha. */
+
+.channel-chat__composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.channel-chat__composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.channel-chat__composer-send {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.channel-chat__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--chat-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+/* El avion se enciende cuando hay un mensaje para enviar. */
+.channel-chat__send:enabled {
+  color: #2bac76;
+}
+
+.channel-chat__send:hover:enabled {
+  background-color: rgba(43, 172, 118, 0.12);
+}
+
+.channel-chat__send:disabled {
+  cursor: not-allowed;
+}
+
+.channel-chat__send-more {
+  width: 22px;
+  height: 30px;
+  border-radius: 4px;
+}
+
+/* ---------- Estado sin canal seleccionado ---------- */
+
+.channel-chat--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+}
+
+.channel-chat__empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 380px;
+  text-align: center;
+}
+
+.channel-chat__empty-emoji {
+  font-size: 2.5rem;
+}
+
+.channel-chat__empty-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+}
+
+.channel-chat__empty-text {
+  margin: 0;
+  color: var(--chat-text-muted);
+}

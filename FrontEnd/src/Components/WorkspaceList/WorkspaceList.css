@@ -26,15 +26,23 @@
     text-decoration: underline;
 }
 
-/* Fila de workspace */
+/* Fila de workspace: es un <Link> (<a>), neutralizamos el estilo
+   por defecto del anchor (azul + subrayado). */
 .workspace-row {
     display: flex;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-3) var(--space-2);
     border-radius: var(--radius-sm);
+    color: inherit;
+    text-decoration: none;
     cursor: pointer;
     transition: background-color var(--transition-base);
+}
+
+.workspace-row:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
 }
 
 .workspace-row:hover {

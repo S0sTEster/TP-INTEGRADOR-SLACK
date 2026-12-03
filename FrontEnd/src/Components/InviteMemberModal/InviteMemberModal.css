@@ -1,0 +1,241 @@
+/* ==========================================================================
+   InviteMemberModal: dialogo para invitar a una persona por correo
+   desde el sidebar del workspace. Mismo look & feel que
+   CreateChannelModal (de ahi que reutilice sus variables y formas).
+   ========================================================================== */
+
+.invite-member-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: rgba(32, 26, 36, 0.6);
+  animation: invite-member-overlay-in 160ms ease both;
+}
+
+@keyframes invite-member-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.invite-member-modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: var(--space-5);
+  /* El modal vive dentro del sidebar (fondo oscuro, texto blanco);
+     recuperamos el texto oscuro para que no quede blanco sobre blanco. */
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 48px rgba(32, 26, 36, 0.35);
+  animation: invite-member-card-in 200ms ease both;
+}
+
+@keyframes invite-member-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.invite-member-modal__header {
+  margin-bottom: var(--space-5);
+}
+
+.invite-member-modal__title {
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.invite-member-modal__subtitle {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text-muted);
+}
+
+.invite-member-modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.invite-member-modal__close:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.invite-member-modal__close:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* ---------- Formulario ---------- */
+
+.invite-member-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field__label {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.form-field__input {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: var(--font-size-base);
+  font-family: var(--font-register);
+  background-color: var(--color-surface);
+  border: 1px solid #8f8f8f;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.form-field__input::placeholder {
+  color: #8f8f8f;
+}
+
+.form-field__input:hover {
+  border-color: #6f6f6f;
+}
+
+.form-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary),
+    0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
+}
+
+/* ---------- Mensajes ---------- */
+
+.form-message {
+  padding: 10px 12px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.form-message--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+/* ---------- Boton ---------- */
+
+.invite-member-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.invite-member-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.invite-member-button:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.invite-member-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.invite-member-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.invite-member-button--loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: invite-member-spin 700ms linear infinite;
+}
+
+@keyframes invite-member-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Accesibilidad ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-member-modal__overlay,
+  .invite-member-modal {
+    animation: none;
+  }
+
+  .invite-member-button {
+    transition: none;
+  }
+
+  .invite-member-button--loading::after {
+    animation-duration: 1.4s;
+  }
+}

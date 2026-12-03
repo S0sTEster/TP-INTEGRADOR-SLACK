@@ -34,6 +34,9 @@ function workspaceMiddleware(valid_roles) {
             )
         }
         request.workspace = workspace_selected
+        // Guardamos la membresia para que los controllers sepan el rol
+        // del usuario que hace la peticion en este workspace.
+        request.membership = membership
         next()
     }
 

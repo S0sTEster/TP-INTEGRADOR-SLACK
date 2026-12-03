@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import useWorkspaceList from '../../hooks/useWorkspaceList'
 import './WorkspaceList.css'
 
@@ -59,9 +60,8 @@ function WorkspaceRow({ workspace }) {
     const member_count = members.length
 
     return (
-        // Cuando exista la pantalla de detalle (/workspace/:id),
-        // envolver la fila en un <Link to={`/workspace/${workspace._id}`}>.
-        <div className='workspace-row'>
+        // Al clickear lleva al detalle del workspace (/workspace/:workspace_id).
+        <Link to={`/workspace/${workspace._id}`} className='workspace-row'>
             <WorkspaceAvatar />
 
             <div className='workspace-row__info'>
@@ -87,7 +87,7 @@ function WorkspaceRow({ workspace }) {
                     <path d='M13 6l6 6-6 6' />
                 </svg>
             </span>
-        </div>
+        </Link>
     )
 }
 

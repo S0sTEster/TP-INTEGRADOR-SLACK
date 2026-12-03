@@ -12,6 +12,11 @@ class ChannelRepository {
         return result
     }
 
+    async getChannelById(channel_id) {
+        const result = await Channel.findById(channel_id)
+        return result
+    }
+
     async deleteById(channel_id) {
         const result = await Channel.findByIdAndDelete(channel_id)
         return result

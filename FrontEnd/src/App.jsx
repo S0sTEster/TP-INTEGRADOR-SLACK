@@ -9,6 +9,7 @@ import ForgotPasswordScreen from './screens/ForgotPasswordScreen/ForgotPasswordS
 import ResetPasswordScreen from './screens/ResetPasswordScreen/ResetPasswordScreen'
 import CreateWorkspaceScreen from './screens/CreateWorkspaceScreen/CreateWorkspaceScreen'
 import WorkspaceScreen from './screens/WorkspaceScreen/WorkspaceScreen'
+import JoinWorkspaceScreen from './screens/JoinWorkspaceScreen/JoinWorkspaceScreen'
 import AuthMiddleware from './middleware/AuthMiddleware'
 
 
@@ -29,6 +30,7 @@ const App = () => {
       <Route path='/resend-email-verification' element={<ResendEmailVerificationScreen/>} />
       <Route path='/forgot-password' element={<ForgotPasswordScreen/>} />
       <Route path='/reset-password' element={<ResetPasswordScreen/>} />
+      <Route path='/join-workspace' element={<JoinWorkspaceScreen/>} />
     </Routes>
   )
 }

@@ -1,0 +1,24 @@
+/* ==========================================================================
+   WorkspaceScreen: layout de dos columnas.
+   Sidebar a la izquierda + area principal vacia.
+   ========================================================================== */
+
+.workspace-screen {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.workspace-screen__main {
+  min-width: 0;
+  /* El chat maneja su propio scroll y padding. */
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+@media (max-width: 720px) {
+  .workspace-screen {
+    grid-template-columns: 220px 1fr;
+  }
+}

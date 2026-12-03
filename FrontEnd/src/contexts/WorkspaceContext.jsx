@@ -1,7 +1,8 @@
-import { createContext, useEffect } from "react"
+import { createContext, useCallback, useEffect, useState } from "react"
 import { useParams } from "react-router"
 import useRequest from "../hooks/useRequest"
 import { getWorkspaceById, getWorkspaceMembers } from "../services/workspaceService"
+import { getWorkspaceChannels } from "../services/channelService"
 
 const WorkspaceContext = createContext(null)
 
@@ -22,6 +23,13 @@ const WorkspaceProvider = ({ children }) => {
         sendRequest: sendMembersRequest
     } = useRequest()
 
+    const {
+        response: channelsResponse,
+        error: channelsError,
+        loading: channelsLoading,
+        sendRequest: sendChannelsRequest
+    } = useRequest()
+
     useEffect(
         () => {
             sendWorkspaceRequest(
@@ -30,8 +38,11 @@ const WorkspaceProvider = ({ children }) => {
             sendMembersRequest(
                 () => getWorkspaceMembers(workspace_id)
             )
+            sendChannelsRequest(
+                () => getWorkspaceChannels(workspace_id)
+            )
         },
-        [workspace_id, sendWorkspaceRequest, sendMembersRequest]
+        [workspace_id, sendWorkspaceRequest, sendMembersRequest, sendChannelsRequest]
     )
 
     console.log('[WorkspaceContext] Workspace:', {
@@ -48,6 +59,29 @@ const WorkspaceProvider = ({ children }) => {
         error: membersError
     })
 
+    console.log('[WorkspaceContext] Channels:', {
+        workspace_id,
+        loading: channelsLoading,
+        response: channelsResponse,
+        error: channelsError
+    })
+
+    // Vuelve a pedir los canales del workspace (por ejemplo, despues de crear uno).
+    const refreshChannels = useCallback(
+        () => {
+            sendChannelsRequest(
+                () => getWorkspaceChannels(workspace_id)
+            )
+        },
+        [workspace_id, sendChannelsRequest]
+    )
+
+    // Rol del usuario que esta viendo este workspace (lo manda getWorkspaceById).
+    const userRol = workspaceResponse?.data?.user_rol
+
+    // Canal seleccionado en el sidebar. El chat de la derecha depende de esto.
+    const [selected_channel_id, setSelectedChannelId] = useState(null)
+
     const value = {
         workspace_id,
         workspaceResponse,
@@ -55,7 +89,14 @@ const WorkspaceProvider = ({ children }) => {
         workspaceLoading,
         membersResponse,
         membersError,
-        membersLoading
+        membersLoading,
+        channelsResponse,
+        channelsError,
+        channelsLoading,
+        refreshChannels,
+        userRol,
+        selected_channel_id,
+        setSelectedChannelId
     }
 
     return (

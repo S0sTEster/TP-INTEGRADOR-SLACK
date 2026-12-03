@@ -1,0 +1,263 @@
+/* ==========================================================================
+   JoinWorkspaceScreen: acepta la invitacion a un workspace recibida
+   por mail. Mismo look & feel que VerifyEmailScreen.
+   ========================================================================== */
+
+.join-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(32px, 6vh, 64px) var(--space-5);
+  font-family: var(--font-register);
+  background-color: var(--color-bg);
+}
+
+.join-card {
+  width: 100%;
+  max-width: 560px;
+  animation: join-card-in 360ms ease both;
+}
+
+@keyframes join-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo y encabezado ------------------------------------------------------- */
+
+.join-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: var(--space-6);
+  color: #1d1c1d;
+}
+
+.join-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.join-logo__word {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.join-card__header {
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.join-card__title {
+  font-size: clamp(1.875rem, 4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.join-card__subtitle {
+  max-width: 460px;
+  margin: 12px auto 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Estado de la invitacion -------------------------------------------------- */
+
+.join-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.join-spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--color-primary-soft);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: join-spin 800ms linear infinite;
+}
+
+@keyframes join-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.join-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+
+.join-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.join-icon--success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+.join-icon--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+/* Mensajes ---------------------------------------------------------------- */
+
+.join-message {
+  font-size: var(--font-size-base);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.join-message--success {
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.join-message--error {
+  font-weight: 700;
+  color: var(--color-danger);
+}
+
+.join-message--muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Accion ------------------------------------------------------------------ */
+
+.join-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-2);
+  padding: 12px 24px;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.join-action:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.join-action:active {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.join-action:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .join-screen {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .join-logo {
+    margin-bottom: var(--space-5);
+  }
+
+  .join-card__header {
+    margin-bottom: var(--space-5);
+  }
+
+  .join-card__subtitle {
+    font-size: 1rem;
+  }
+
+  .join-status {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+@media (max-width: 360px) {
+  .join-screen {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .join-logo {
+    gap: 8px;
+  }
+
+  .join-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .join-logo__word {
+    font-size: 1.625rem;
+  }
+
+  .join-card__title {
+    font-size: 1.75rem;
+  }
+
+  .join-card__subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .join-action {
+    width: 100%;
+    padding: 12px 14px;
+  }
+}
+
+/* Accesibilidad ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .join-card {
+    animation: none;
+  }
+
+  .join-action {
+    transition: none;
+  }
+
+  .join-spinner {
+    animation-duration: 1.6s;
+  }
+}

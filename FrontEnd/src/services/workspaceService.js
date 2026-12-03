@@ -89,3 +89,51 @@ export async function createWorkspace(name, description) {
 
     return response_body
 }
+
+export async function createWorkspaceInvitation(workspace_id, guest_email, rol) {
+    const auth_token = localStorage.getItem('auth_token')
+
+    const response_http = await fetch(
+        API_URL + '/api/workspaces/' + workspace_id + '/invitations',
+        {
+            method: 'POST',
+            headers: {
+                'Authorization': `bearer ${auth_token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ guest_email, rol })
+        }
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message)
+    }
+
+    return response_body
+}
+
+export async function acceptWorkspaceInvitation(invite_token) {
+    const auth_token = localStorage.getItem('auth_token')
+
+    const response_http = await fetch(
+        API_URL + '/api/workspaces/invitations/accept',
+        {
+            method: 'POST',
+            headers: {
+                'Authorization': `bearer ${auth_token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ invite_token })
+        }
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message)
+    }
+
+    return response_body
+}
