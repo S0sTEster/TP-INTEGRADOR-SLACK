@@ -5,6 +5,7 @@ import DeleteWorkspaceModal from '../DeleteWorkspaceModal/DeleteWorkspaceModal'
 import EditWorkspaceModal from '../EditWorkspaceModal/EditWorkspaceModal'
 import InviteMemberModal from '../InviteMemberModal/InviteMemberModal'
 import { get_member_color } from '../../utils/memberColor.util'
+import { canManageWorkspace, canDeleteWorkspace } from '../../utils/permissions.utils'
 import {
     GearIcon,
     PencilIcon,
@@ -180,13 +181,13 @@ export default function WorkspaceSidebar({ onChannelSelected }) {
     const members = membersResponse?.data?.members || []
     const channels = channelsResponse?.data?.channels || []
 
-    const canCreateChannels = userRol === 'owner' || userRol === 'admin'
+    const canCreateChannels = canManageWorkspace(userRol)
 
-    const canInviteMembers = userRol === 'owner' || userRol === 'admin'
+    const canInviteMembers = canManageWorkspace(userRol)
 
-    const canEditWorkspace = userRol === 'owner' || userRol === 'admin'
+    const canEditWorkspace = canManageWorkspace(userRol)
 
-    const canDeleteWorkspace = userRol === 'owner'
+    const canDelete = canDeleteWorkspace(userRol)
 
     function handleOpenCreateChannelModal() {
         setShowCreateChannelModal(true)
@@ -293,7 +294,7 @@ export default function WorkspaceSidebar({ onChannelSelected }) {
                         </button>
                     </div>}
 
-                    {canDeleteWorkspace
+                    {canDelete
                     &&
                     <div className='workspace-sidebar__header-tools workspace-sidebar__header-tools--danger'>
                         <button
