@@ -1,0 +1,311 @@
+/* ==========================================================================
+   LoginScreen
+   ========================================================================== */
+
+.login-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(32px, 6vh, 64px) var(--space-5) var(--space-7);
+  font-family: var(--font-register);
+  background-color: var(--color-bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  animation: login-card-in 360ms ease both;
+}
+
+@keyframes login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo y encabezado ------------------------------------------------------- */
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  color: #1d1c1d;
+}
+
+.login-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.login-logo__word {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.login-card__header {
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.login-card__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.login-card__subtitle {
+  max-width: 600px;
+  margin: 12px auto 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Formulario -------------------------------------------------------------- */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field__input {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: var(--font-size-base);
+  background-color: var(--color-surface);
+  border: 1px solid #8f8f8f;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.form-field__input::placeholder {
+  color: #8f8f8f;
+}
+
+.form-field__input:hover {
+  border-color: #6f6f6f;
+}
+
+.form-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary),
+    0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
+}
+
+/* Mensajes ---------------------------------------------------------------- */
+
+.form-message {
+  padding: 10px 12px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.form-message--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+/* Botón ------------------------------------------------------------------- */
+
+.login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.login-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.login-button:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.login-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.login-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.login-resend {
+  margin-top: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.login-forgot {
+  margin-top: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.login-forgot a,
+.login-resend a {
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.login-forgot a:hover,
+.login-resend a:hover {
+  text-decoration: underline;
+}
+
+.login-forgot a:focus-visible,
+.login-resend a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--shadow-focus);
+}
+
+.login-button--loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: login-spin 700ms linear infinite;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .login-screen {
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+
+  .login-logo {
+    margin-bottom: var(--space-6);
+  }
+
+  .login-card__header {
+    margin-bottom: var(--space-6);
+  }
+
+  .login-card__subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-screen {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .login-logo {
+    gap: 8px;
+  }
+
+  .login-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .login-logo__word {
+    font-size: 1.625rem;
+  }
+
+  .login-card__title {
+    font-size: 1.75rem;
+  }
+
+  .login-card__subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .login-form {
+    gap: 10px;
+  }
+
+  .form-field__input,
+  .login-button {
+    padding: 12px 14px;
+  }
+}
+
+/* Pantallas bajas: permitir scroll sin recortar el contenido */
+@media (max-height: 640px) {
+  .login-screen {
+    padding-top: var(--space-5);
+  }
+
+  .login-logo {
+    margin-bottom: var(--space-5);
+  }
+
+  .login-card__header {
+    margin-bottom: var(--space-5);
+  }
+}
+
+/* Accesibilidad ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card {
+    animation: none;
+  }
+
+  .login-button {
+    transition: none;
+  }
+
+  .login-button--loading::after {
+    animation-duration: 1.4s;
+  }
+}

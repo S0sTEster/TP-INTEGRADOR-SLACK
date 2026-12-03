@@ -9,7 +9,9 @@ const ENVIRONMENT = {
     GMAIL_USER: process.env.GMAIL_USER,
     GMAIL_PASSWORD: process.env.GMAIL_PASSWORD,
     URL_BACKEND: process.env.URL_BACKEND,
+    URL_FRONTEND: process.env.URL_FRONTEND,
     PORT: process.env.PORT
+
 }
 
 export default ENVIRONMENT

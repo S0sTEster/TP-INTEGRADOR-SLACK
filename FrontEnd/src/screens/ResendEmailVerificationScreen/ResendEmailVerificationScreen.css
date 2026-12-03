@@ -1,0 +1,303 @@
+/* ==========================================================================
+   ResendEmailVerificationScreen
+   ========================================================================== */
+
+.resend-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(32px, 6vh, 64px) var(--space-5) var(--space-7);
+  font-family: var(--font-register);
+  background-color: var(--color-bg);
+}
+
+.resend-card {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  animation: resend-card-in 360ms ease both;
+}
+
+@keyframes resend-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo y encabezado ------------------------------------------------------- */
+
+.resend-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  color: #1d1c1d;
+}
+
+.resend-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.resend-logo__word {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.resend-card__header {
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.resend-card__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.resend-card__subtitle {
+  max-width: 600px;
+  margin: 12px auto 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Formulario -------------------------------------------------------------- */
+
+.resend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field__input {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: var(--font-size-base);
+  background-color: var(--color-surface);
+  border: 1px solid #8f8f8f;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.form-field__input::placeholder {
+  color: #8f8f8f;
+}
+
+.form-field__input:hover {
+  border-color: #6f6f6f;
+}
+
+.form-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary),
+    0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
+}
+
+/* Mensajes ---------------------------------------------------------------- */
+
+.form-message {
+  padding: 10px 12px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.form-message--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+/* Botón ------------------------------------------------------------------- */
+
+.resend-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.resend-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.resend-button:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.resend-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.resend-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.resend-button--loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: resend-spin 700ms linear infinite;
+}
+
+@keyframes resend-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Volver ------------------------------------------------------------------ */
+
+.resend-back {
+  margin-top: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.resend-back a {
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.resend-back a:hover {
+  text-decoration: underline;
+}
+
+.resend-back a:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .resend-screen {
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+
+  .resend-logo {
+    margin-bottom: var(--space-6);
+  }
+
+  .resend-card__header {
+    margin-bottom: var(--space-6);
+  }
+
+  .resend-card__subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .resend-screen {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .resend-logo {
+    gap: 8px;
+  }
+
+  .resend-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .resend-logo__word {
+    font-size: 1.625rem;
+  }
+
+  .resend-card__title {
+    font-size: 1.75rem;
+  }
+
+  .resend-card__subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .resend-form {
+    gap: 10px;
+  }
+
+  .form-field__input,
+  .resend-button {
+    padding: 12px 14px;
+  }
+}
+
+/* Pantallas bajas: permitir scroll sin recortar el contenido */
+@media (max-height: 640px) {
+  .resend-screen {
+    padding-top: var(--space-5);
+  }
+
+  .resend-logo {
+    margin-bottom: var(--space-5);
+  }
+
+  .resend-card__header {
+    margin-bottom: var(--space-5);
+  }
+}
+
+/* Accesibilidad ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .resend-card {
+    animation: none;
+  }
+
+  .resend-button {
+    transition: none;
+  }
+
+  .resend-button--loading::after {
+    animation-duration: 1.4s;
+  }
+}

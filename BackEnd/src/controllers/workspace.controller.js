@@ -1,0 +1,120 @@
+import {
+    create_workspace,
+    get_workspaces_by_user,
+    get_workspace_members,
+    update_workspace,
+    delete_workspace
+} from "../services/workspace.services.js"
+import ServerError from "../utils/error.util.js"
+
+
+export async function createWorkspace(request, response) {
+    console.log('[CREATE WORKSPACE]', request.user)
+
+    if (!request.user?.id) {
+        throw new ServerError('Token de autenticacion invalido', 401)
+    }
+
+    const { workspace_created, owner_membership } = await create_workspace(
+        {
+            user_id: request.user.id,
+            name: request.body?.name,
+            description: request.body?.description
+        }
+    )
+
+    return response.status(201).send(
+        {
+            ok: true,
+            status: 201,
+            message: "Workspace creado correctamente",
+            data: {
+                workspace_created,
+                owner_membership
+            }
+        }
+    )
+}
+
+
+export async function getAllWorkspaces(request, response) {
+    const workspaces = await get_workspaces_by_user(request.user.id)
+
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message: 'Workspaces obtenidos correctamente',
+            data: {
+                workspaces
+            }
+        }
+    )
+}
+
+
+export async function getWorkspaceById(request, response) {
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message: "Workspace obtenido correctamente",
+            data: {
+                workspace_selected: request.workspace
+            }
+        }
+    )
+}
+
+
+export async function getWorkspaceMembers(request, response) {
+    const { workspace_id } = request.params
+
+    const members = await get_workspace_members(workspace_id)
+
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message: "Miembros obtenidos correctamente",
+            data: {
+                members
+            }
+        }
+    )
+}
+
+
+export async function updateWorkspace(request, response) {
+    const { workspace_id } = request.params
+    const { name, description } = request.body
+
+    await update_workspace(workspace_id, { name, description })
+
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message: "Workspace actualizado correctamente",
+            data: {
+                workspace_updated: request.workspace
+            }
+        }
+    )
+}
+
+
+export async function deleteWorkspace(request, response) {
+    await delete_workspace(request.workspace._id)
+
+    return response.status(200).send(
+        {
+            ok: true,
+            status: 200,
+            message: "Workspace eliminado correctamente",
+            data: {
+                workspace_deleted: request.workspace
+            }
+        }
+    )
+}

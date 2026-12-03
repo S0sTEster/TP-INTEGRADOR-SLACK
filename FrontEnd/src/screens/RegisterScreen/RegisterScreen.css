@@ -1,0 +1,278 @@
+/* ==========================================================================
+   RegisterScreen
+   ========================================================================== */
+
+.register-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(32px, 6vh, 64px) var(--space-5) var(--space-7);
+  font-family: var(--font-register);
+  background-color: var(--color-bg);
+}
+
+.register-card {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  animation: register-card-in 360ms ease both;
+}
+
+@keyframes register-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo y encabezado ------------------------------------------------------- */
+
+.register-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  color: #1d1c1d;
+}
+
+.register-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.register-logo__word {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.register-card__header {
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.register-card__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.register-card__subtitle {
+  max-width: 600px;
+  margin: 12px auto 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Formulario -------------------------------------------------------------- */
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field__input {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: var(--font-size-base);
+  background-color: var(--color-surface);
+  border: 1px solid #8f8f8f;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.form-field__input::placeholder {
+  color: #8f8f8f;
+}
+
+.form-field__input:hover {
+  border-color: #6f6f6f;
+}
+
+.form-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary),
+    0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
+}
+
+/* Mensajes ---------------------------------------------------------------- */
+
+.form-message {
+  padding: 10px 12px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.form-message--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+/* Botón ------------------------------------------------------------------- */
+
+.register-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.register-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.register-button:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.register-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.register-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.register-button--loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: register-spin 700ms linear infinite;
+}
+
+@keyframes register-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .register-screen {
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+
+  .register-logo {
+    margin-bottom: var(--space-6);
+  }
+
+  .register-card__header {
+    margin-bottom: var(--space-6);
+  }
+
+  .register-card__subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .register-screen {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .register-logo {
+    gap: 8px;
+  }
+
+  .register-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .register-logo__word {
+    font-size: 1.625rem;
+  }
+
+  .register-card__title {
+    font-size: 1.75rem;
+  }
+
+  .register-card__subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .register-form {
+    gap: 10px;
+  }
+
+  .form-field__input,
+  .register-button {
+    padding: 12px 14px;
+  }
+}
+
+/* Pantallas bajas: permitir scroll sin recortar el contenido */
+@media (max-height: 640px) {
+  .register-screen {
+    padding-top: var(--space-5);
+  }
+
+  .register-logo {
+    margin-bottom: var(--space-5);
+  }
+
+  .register-card__header {
+    margin-bottom: var(--space-5);
+  }
+}
+
+/* Accesibilidad ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .register-card {
+    animation: none;
+  }
+
+  .register-button {
+    transition: none;
+  }
+
+  .register-button--loading::after {
+    animation-duration: 1.4s;
+  }
+}

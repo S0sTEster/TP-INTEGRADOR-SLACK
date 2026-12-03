@@ -1,0 +1,304 @@
+/* ==========================================================================
+   CreateWorkspaceScreen (reutiliza los estilos de RegisterScreen)
+   ========================================================================== */
+
+.create-workspace-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(32px, 6vh, 64px) var(--space-5) var(--space-7);
+  font-family: var(--font-register);
+  background-color: var(--color-bg);
+}
+
+.create-workspace-card {
+  width: 100%;
+  margin: 0 auto;
+  animation: create-workspace-card-in 360ms ease both;
+}
+
+@keyframes create-workspace-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo y encabezado ------------------------------------------------------- */
+
+.create-workspace-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  color: #1d1c1d;
+}
+
+.create-workspace-logo__mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.create-workspace-logo__word {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.create-workspace-card__header {
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.create-workspace-card__title {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.create-workspace-card__subtitle {
+  max-width: 600px;
+  margin: 12px auto 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Formulario -------------------------------------------------------------- */
+
+.create-workspace-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 60%;
+  margin: 0 auto;
+}
+
+/* El wrapper ocupa el 60% en computadoras; los campos mantienen el ancho de
+   antes (max 400px), centrados dentro del wrapper */
+.create-workspace-form > * {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+/* En pantallas chicas el formulario ocupa todo el ancho disponible */
+@media (max-width: 750px) {
+  .create-workspace-form {
+    width: 100%;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field__input {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: var(--font-size-base);
+  font-family: var(--font-register);
+  background-color: var(--color-surface);
+  border: 1px solid #8f8f8f;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.form-field__input::placeholder {
+  color: #8f8f8f;
+}
+
+.form-field__input:hover {
+  border-color: #6f6f6f;
+}
+
+.form-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary),
+    0 0 0 5px rgba(var(--color-primary-rgb), 0.12);
+}
+
+.form-field__textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-field__counter {
+  align-self: flex-end;
+  margin-top: 4px;
+  font-size: var(--font-size-sm);
+  color: #8f8f8f;
+}
+
+/* Mensajes ---------------------------------------------------------------- */
+
+.form-message {
+  padding: 10px 12px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.form-message--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+}
+
+/* Botón ------------------------------------------------------------------- */
+
+.create-workspace-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-base),
+    box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.create-workspace-button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.create-workspace-button:active:not(:disabled) {
+  background-color: var(--color-primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.create-workspace-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus), 0 10px 20px rgba(var(--color-primary-rgb), 0.25);
+}
+
+.create-workspace-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.create-workspace-button--loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: create-workspace-spin 700ms linear infinite;
+}
+
+@keyframes create-workspace-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .create-workspace-screen {
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+
+  .create-workspace-logo {
+    margin-bottom: var(--space-6);
+  }
+
+  .create-workspace-card__header {
+    margin-bottom: var(--space-6);
+  }
+
+  .create-workspace-card__subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .create-workspace-screen {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .create-workspace-logo {
+    gap: 8px;
+  }
+
+  .create-workspace-logo__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .create-workspace-logo__word {
+    font-size: 1.625rem;
+  }
+
+  .create-workspace-card__title {
+    font-size: 1.375rem;
+  }
+
+  .create-workspace-card__subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .create-workspace-form {
+    gap: 10px;
+  }
+
+  .form-field__input,
+  .create-workspace-button {
+    padding: 12px 14px;
+  }
+}
+
+/* Pantallas bajas: permitir scroll sin recortar el contenido */
+@media (max-height: 640px) {
+  .create-workspace-screen {
+    padding-top: var(--space-5);
+  }
+
+  .create-workspace-logo {
+    margin-bottom: var(--space-5);
+  }
+
+  .create-workspace-card__header {
+    margin-bottom: var(--space-5);
+  }
+}
+
+/* Accesibilidad ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .create-workspace-card {
+    animation: none;
+  }
+
+  .create-workspace-button {
+    transition: none;
+  }
+
+  .create-workspace-button--loading::after {
+    animation-duration: 1.4s;
+  }
+}
