@@ -1,8 +1,4 @@
-import { useEffect, useState } from 'react'
-import useForm from '../../hooks/useForm'
-import useRequest from '../../hooks/useRequest'
-import useWorkspaceContext from '../../contexts/useWorkspaceContext'
-import { createWorkspaceInvitation } from '../../services/workspaceService'
+import useInviteMember from '../../hooks/useInviteMember'
 import './InviteMemberModal.css'
 
 const INVITABLE_ROLES = [
@@ -11,50 +7,26 @@ const INVITABLE_ROLES = [
 ]
 
 function InviteMemberModal({ onClose }) {
-    const { workspace_id, userRol } = useWorkspaceContext()
+    const {
+        formState,
+        handleInputChange,
+        handleSubmit,
+        loading,
+        error,
+        validationError,
+        invitation_sent,
+        invited_email,
+        can_invite_admins
+    } = useInviteMember(onClose)
 
-    const available_roles = userRol === 'owner'
+    const available_roles = can_invite_admins
         ? INVITABLE_ROLES
         : INVITABLE_ROLES.filter((rol) => rol.value !== 'admin')
-
-    const initial_state = { guest_email: '', rol: 'user' }
-    const { formState, handleChangeInput } = useForm(initial_state)
-    const { loading, response, error, sendRequest } = useRequest()
-    const [validationError, setValidationError] = useState('')
-
-    function handleInputChange(event) {
-        handleChangeInput(event)
-        if (validationError) setValidationError('')
-    }
 
     function handleClose() {
         if (loading) return
         onClose()
     }
-
-    function handleSubmit(event) {
-        event.preventDefault()
-        if (!formState.guest_email.trim()) {
-            setValidationError('Escribí el correo de la persona a invitar.')
-            return
-        }
-        setValidationError('')
-        sendRequest(
-            () => createWorkspaceInvitation(workspace_id, formState.guest_email, formState.rol)
-        )
-    }
-
-    useEffect(
-        () => {
-            if (response && response.data) {
-                const close_timeout = setTimeout(onClose, 2500)
-                return () => clearTimeout(close_timeout)
-            }
-        },
-        [response, onClose]
-    )
-
-    const invitation_sent = Boolean(response && response.data)
 
     return (
         <div
@@ -135,7 +107,7 @@ function InviteMemberModal({ onClose }) {
                         invitation_sent
                         &&
                         <p className='form-message form-message--success' role='status'>
-                            ¡Invitación enviada a {response.data.invitation_created.guest_email}!
+                            ¡Invitación enviada a {invited_email}!
                         </p>
                     }
 

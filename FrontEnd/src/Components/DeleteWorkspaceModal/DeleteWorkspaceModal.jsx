@@ -1,39 +1,19 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
-import useRequest from '../../hooks/useRequest'
-import useWorkspaceContext from '../../contexts/useWorkspaceContext'
-import { deleteWorkspace } from '../../services/workspaceService'
+import useDeleteWorkspace from '../../hooks/useDeleteWorkspace'
 import './DeleteWorkspaceModal.css'
 
 
 function DeleteWorkspaceModal({ onClose }) {
-    const { workspace_id, workspaceResponse } = useWorkspaceContext()
-    const navigate = useNavigate()
-
-    const workspace = workspaceResponse?.data?.workspace_selected
-    const workspace_name = workspace?.name || 'este espacio de trabajo'
-
-    const { loading, response, error, sendRequest } = useRequest()
-    const [validationError, setValidationError] = useState('')
+    const {
+        workspace_name,
+        loading,
+        error,
+        handleConfirm
+    } = useDeleteWorkspace()
 
     function handleClose() {
         if (loading) return
         onClose()
     }
-
-    function handleConfirm() {
-        setValidationError('')
-        sendRequest(() => deleteWorkspace(workspace_id))
-    }
-
-    useEffect(
-        () => {
-            if (response && response.data) {
-                navigate('/home')
-            }
-        },
-        [response, navigate]
-    )
 
     return (
         <div
@@ -75,12 +55,12 @@ function DeleteWorkspaceModal({ onClose }) {
                     </p>
 
                     {
-                        (validationError || error)
+                        error
                         &&
                         !loading
                         &&
                         <p className='form-message form-message--error' role='alert'>
-                            {validationError || error}
+                            {error}
                         </p>
                     }
                 </div>
