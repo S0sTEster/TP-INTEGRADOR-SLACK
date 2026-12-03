@@ -1,50 +1,23 @@
-import { useEffect, useState } from 'react'
-import useForm from '../../hooks/useForm'
-import useRequest from '../../hooks/useRequest'
-import useWorkspaceContext from '../../contexts/useWorkspaceContext'
-import { createChannel } from '../../services/channelService'
+import useCreateChannel from '../../hooks/useCreateChannel'
 import './CreateChannelModal.css'
 
 const DESCRIPTION_MAX_LENGTH = 1000
 const NAME_MAX_LENGTH = 30
 
 function CreateChannelModal({ onClose }) {
-    const { workspace_id, refreshChannels } = useWorkspaceContext()
-
-    const initial_state = { name: '', description: '' }
-    const { formState, handleChangeInput } = useForm(initial_state)
-    const { loading, response, error, sendRequest } = useRequest()
-    const [validationError, setValidationError] = useState('')
-
-    function handleInputChange(event) {
-        handleChangeInput(event)
-        if (validationError) setValidationError('')
-    }
+    const {
+        formState,
+        handleInputChange,
+        handleSubmit,
+        loading,
+        error,
+        validationError
+    } = useCreateChannel(onClose)
 
     function handleClose() {
         if (loading) return
         onClose()
     }
-
-    async function handleSubmit(event) {
-        event.preventDefault()
-        if (!formState.name.trim()) {
-            setValidationError('Escribe un nombre para el canal.')
-            return
-        }
-        setValidationError('')
-        sendRequest(() => createChannel(workspace_id, formState.name, formState.description))
-    }
-
-    useEffect(
-        () => {
-            if (response && response.data) {
-                refreshChannels()
-                onClose()
-            }
-        },
-        [response, refreshChannels, onClose]
-    )
 
     return (
         <div
